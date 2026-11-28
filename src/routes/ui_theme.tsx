@@ -28,7 +28,7 @@ export const Route = createFileRoute("/ui_theme")({
 });
 
 type UiThemeSetting = Tables<"ui_theme_settings">;
-type ProfileRow = { id: string; username: string; display_name: string | null };
+type ProfileRow = { id: string; username: string; full_name: string | null };
 
 const THEME_MODES: { value: string; label: string }[] = [
   { value: "light", label: "فاتح" },
@@ -99,7 +99,7 @@ function UiThemePage() {
     if (!isAdmin) return;
     const { data } = await supabase
       .from("profiles")
-      .select("id, username, display_name")
+      .select("id, username, full_name")
       .order("username");
     setProfiles((data as ProfileRow[]) ?? []);
   }, [isAdmin]);
@@ -242,7 +242,7 @@ function UiThemePage() {
                   <SelectContent>
                     {profiles.map((p) => (
                       <SelectItem key={p.id} value={p.id}>
-                        {p.display_name || p.username}
+                        {p.full_name || p.username}
                       </SelectItem>
                     ))}
                   </SelectContent>
