@@ -305,26 +305,6 @@ export function AppShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
 
-  const { setting: uiSetting } = useUiTheme();
-  useEffect(() => {
-    if (loading || !session) return;
-    const start = (uiSetting as { start_screen_path?: string } | null)?.start_screen_path;
-    if (!start || start === "/" || start === location.pathname) return;
-    // only redirect when landing on dashboard root
-    if (location.pathname !== "/") return;
-    const page = pageForPath(start);
-    if (!canPage(page)) return;
-    if (ADMIN_ONLY.includes(start) && !can("admin")) return;
-    void navigate({ to: start as never });
-  }, [
-    loading,
-    session,
-    (uiSetting as { start_screen_path?: string } | null)?.start_screen_path,
-    location.pathname,
-    canPage,
-    can,
-    navigate,
-  ]);
 
   if (loading || !session) {
     return (
