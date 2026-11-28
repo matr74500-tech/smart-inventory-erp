@@ -19,6 +19,7 @@ import { Route as CashRouteImport } from './routes/cash'
 import { Route as CatalogRouteImport } from './routes/catalog'
 import { Route as CleanupRouteImport } from './routes/cleanup'
 import { Route as CustomersRouteImport } from './routes/customers'
+import { Route as Documents_reviewRouteImport } from './routes/documents_review'
 import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as Home_shortcutsRouteImport } from './routes/home_shortcuts'
 import { Route as InventoryRouteImport } from './routes/inventory'
@@ -37,6 +38,7 @@ import { Route as Sales_repsRouteImport } from './routes/sales_reps'
 import { Route as Sales_settingsRouteImport } from './routes/sales_settings'
 import { Route as Scanner_settingsRouteImport } from './routes/scanner_settings'
 import { Route as SettingsRouteImport } from './routes/settings'
+import { Route as Settings_establishmentRouteImport } from './routes/settings_establishment'
 import { Route as Settings_salesRouteImport } from './routes/settings_sales'
 import { Route as Share_settingsRouteImport } from './routes/share_settings'
 import { Route as StocktakeRouteImport } from './routes/stocktake'
@@ -44,8 +46,6 @@ import { Route as SuppliersRouteImport } from './routes/suppliers'
 import { Route as System_timezoneRouteImport } from './routes/system_timezone'
 import { Route as TransfersRouteImport } from './routes/transfers'
 import { Route as Ui_themeRouteImport } from './routes/ui_theme'
-import { Route as Settings_establishmentRouteImport } from './routes/settings_establishment'
-import { Route as Documents_reviewRouteImport } from './routes/documents_review'
 import { Route as UsersRouteImport } from './routes/users'
 
 const IndexRoute = IndexRouteImport.update({
@@ -96,6 +96,11 @@ const CleanupRoute = CleanupRouteImport.update({
 const CustomersRoute = CustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const Documents_reviewRoute = Documents_reviewRouteImport.update({
+  id: '/documents_review',
+  path: '/documents_review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ExpensesRoute = ExpensesRouteImport.update({
@@ -188,6 +193,11 @@ const SettingsRoute = SettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Settings_establishmentRoute = Settings_establishmentRouteImport.update({
+  id: '/settings_establishment',
+  path: '/settings_establishment',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const Settings_salesRoute = Settings_salesRouteImport.update({
   id: '/settings_sales',
   path: '/settings_sales',
@@ -228,16 +238,6 @@ const UsersRoute = UsersRouteImport.update({
   path: '/users',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Documents_reviewRoute = Documents_reviewRouteImport.update({
-  id: '/documents_review',
-  path: '/documents_review',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const Settings_establishmentRoute = Settings_establishmentRouteImport.update({
-  id: '/settings_establishment',
-  path: '/settings_establishment',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -250,6 +250,7 @@ export interface FileRoutesByFullPath {
   '/catalog': typeof CatalogRoute
   '/cleanup': typeof CleanupRoute
   '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
   '/expenses': typeof ExpensesRoute
   '/home_shortcuts': typeof Home_shortcutsRoute
   '/inventory': typeof InventoryRoute
@@ -268,6 +269,7 @@ export interface FileRoutesByFullPath {
   '/sales_settings': typeof Sales_settingsRoute
   '/scanner_settings': typeof Scanner_settingsRoute
   '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
   '/settings_sales': typeof Settings_salesRoute
   '/share_settings': typeof Share_settingsRoute
   '/stocktake': typeof StocktakeRoute
@@ -288,6 +290,7 @@ export interface FileRoutesByTo {
   '/catalog': typeof CatalogRoute
   '/cleanup': typeof CleanupRoute
   '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
   '/expenses': typeof ExpensesRoute
   '/home_shortcuts': typeof Home_shortcutsRoute
   '/inventory': typeof InventoryRoute
@@ -306,6 +309,7 @@ export interface FileRoutesByTo {
   '/sales_settings': typeof Sales_settingsRoute
   '/scanner_settings': typeof Scanner_settingsRoute
   '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
   '/settings_sales': typeof Settings_salesRoute
   '/share_settings': typeof Share_settingsRoute
   '/stocktake': typeof StocktakeRoute
@@ -327,6 +331,7 @@ export interface FileRoutesById {
   '/catalog': typeof CatalogRoute
   '/cleanup': typeof CleanupRoute
   '/customers': typeof CustomersRoute
+  '/documents_review': typeof Documents_reviewRoute
   '/expenses': typeof ExpensesRoute
   '/home_shortcuts': typeof Home_shortcutsRoute
   '/inventory': typeof InventoryRoute
@@ -345,14 +350,14 @@ export interface FileRoutesById {
   '/sales_settings': typeof Sales_settingsRoute
   '/scanner_settings': typeof Scanner_settingsRoute
   '/settings': typeof SettingsRoute
+  '/settings_establishment': typeof Settings_establishmentRoute
+  '/settings_sales': typeof Settings_salesRoute
   '/share_settings': typeof Share_settingsRoute
   '/stocktake': typeof StocktakeRoute
   '/suppliers': typeof SuppliersRoute
   '/system_timezone': typeof System_timezoneRoute
   '/transfers': typeof TransfersRoute
   '/ui_theme': typeof Ui_themeRoute
-  '/documents_review': typeof Documents_reviewRoute
-  '/settings_establishment': typeof Settings_establishmentRoute
   '/users': typeof UsersRoute
 }
 export interface FileRouteTypes {
@@ -368,6 +373,7 @@ export interface FileRouteTypes {
     | '/catalog'
     | '/cleanup'
     | '/customers'
+    | '/documents_review'
     | '/expenses'
     | '/home_shortcuts'
     | '/inventory'
@@ -386,13 +392,13 @@ export interface FileRouteTypes {
     | '/sales_settings'
     | '/scanner_settings'
     | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
     | '/share_settings'
     | '/stocktake'
     | '/suppliers'
     | '/system_timezone'
     | '/transfers'
-    | '/documents_review'
-    | '/settings_establishment'
     | '/ui_theme'
     | '/users'
   fileRoutesByTo: FileRoutesByTo
@@ -407,6 +413,7 @@ export interface FileRouteTypes {
     | '/catalog'
     | '/cleanup'
     | '/customers'
+    | '/documents_review'
     | '/expenses'
     | '/home_shortcuts'
     | '/inventory'
@@ -425,6 +432,8 @@ export interface FileRouteTypes {
     | '/sales_settings'
     | '/scanner_settings'
     | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
     | '/share_settings'
     | '/stocktake'
     | '/suppliers'
@@ -444,6 +453,7 @@ export interface FileRouteTypes {
     | '/catalog'
     | '/cleanup'
     | '/customers'
+    | '/documents_review'
     | '/expenses'
     | '/home_shortcuts'
     | '/inventory'
@@ -462,13 +472,13 @@ export interface FileRouteTypes {
     | '/sales_settings'
     | '/scanner_settings'
     | '/settings'
+    | '/settings_establishment'
+    | '/settings_sales'
     | '/share_settings'
     | '/stocktake'
     | '/suppliers'
     | '/system_timezone'
     | '/transfers'
-    | '/documents_review'
-    | '/settings_establishment'
     | '/ui_theme'
     | '/users'
   fileRoutesById: FileRoutesById
@@ -484,6 +494,7 @@ export interface RootRouteChildren {
   CatalogRoute: typeof CatalogRoute
   CleanupRoute: typeof CleanupRoute
   CustomersRoute: typeof CustomersRoute
+  Documents_reviewRoute: typeof Documents_reviewRoute
   ExpensesRoute: typeof ExpensesRoute
   Home_shortcutsRoute: typeof Home_shortcutsRoute
   InventoryRoute: typeof InventoryRoute
@@ -502,14 +513,14 @@ export interface RootRouteChildren {
   Sales_settingsRoute: typeof Sales_settingsRoute
   Scanner_settingsRoute: typeof Scanner_settingsRoute
   SettingsRoute: typeof SettingsRoute
+  Settings_establishmentRoute: typeof Settings_establishmentRoute
+  Settings_salesRoute: typeof Settings_salesRoute
   Share_settingsRoute: typeof Share_settingsRoute
   StocktakeRoute: typeof StocktakeRoute
   SuppliersRoute: typeof SuppliersRoute
   System_timezoneRoute: typeof System_timezoneRoute
   TransfersRoute: typeof TransfersRoute
   Ui_themeRoute: typeof Ui_themeRoute
-  Documents_reviewRoute: typeof Documents_reviewRoute
-  Settings_establishmentRoute: typeof Settings_establishmentRoute
   UsersRoute: typeof UsersRoute
 }
 
@@ -583,6 +594,13 @@ declare module '@tanstack/react-router' {
       path: '/customers'
       fullPath: '/customers'
       preLoaderRoute: typeof CustomersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/documents_review': {
+      id: '/documents_review'
+      path: '/documents_review'
+      fullPath: '/documents_review'
+      preLoaderRoute: typeof Documents_reviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/expenses': {
@@ -711,6 +729,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings_establishment': {
+      id: '/settings_establishment'
+      path: '/settings_establishment'
+      fullPath: '/settings_establishment'
+      preLoaderRoute: typeof Settings_establishmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings_sales': {
       id: '/settings_sales'
       path: '/settings_sales'
@@ -760,20 +785,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Ui_themeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/documents_review': {
-      id: '/documents_review'
-      path: '/documents_review'
-      fullPath: '/documents_review'
-      preLoaderRoute: typeof Documents_reviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/settings_establishment': {
-      id: '/settings_establishment'
-      path: '/settings_establishment'
-      fullPath: '/settings_establishment'
-      preLoaderRoute: typeof Settings_establishmentRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/users': {
       id: '/users'
       path: '/users'
@@ -795,6 +806,7 @@ const rootRouteChildren: RootRouteChildren = {
   CatalogRoute: CatalogRoute,
   CleanupRoute: CleanupRoute,
   CustomersRoute: CustomersRoute,
+  Documents_reviewRoute: Documents_reviewRoute,
   ExpensesRoute: ExpensesRoute,
   Home_shortcutsRoute: Home_shortcutsRoute,
   InventoryRoute: InventoryRoute,
@@ -813,14 +825,14 @@ const rootRouteChildren: RootRouteChildren = {
   Sales_settingsRoute: Sales_settingsRoute,
   Scanner_settingsRoute: Scanner_settingsRoute,
   SettingsRoute: SettingsRoute,
+  Settings_establishmentRoute: Settings_establishmentRoute,
+  Settings_salesRoute: Settings_salesRoute,
   Share_settingsRoute: Share_settingsRoute,
   StocktakeRoute: StocktakeRoute,
   SuppliersRoute: SuppliersRoute,
   System_timezoneRoute: System_timezoneRoute,
   TransfersRoute: TransfersRoute,
   Ui_themeRoute: Ui_themeRoute,
-  Documents_reviewRoute: Documents_reviewRoute,
-  Settings_establishmentRoute: Settings_establishmentRoute,
   UsersRoute: UsersRoute,
 }
 export const routeTree = rootRouteImport
