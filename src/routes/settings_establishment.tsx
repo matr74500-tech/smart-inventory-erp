@@ -103,7 +103,7 @@ function SettingsEstablishmentPage() {
         marketing_slogans: slogans,
         active_marketing_slogan_index: slogans.length ? idx : 0,
         updated_at: new Date().toISOString(),
-      })
+      } as never)
       .eq("id", 1);
     setBusy(false);
     if (error) {

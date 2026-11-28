@@ -222,7 +222,12 @@ function SalesSettingsPage() {
 
     setBusy(true);
     try {
-      const pAny = p as PrintSetting & { show_cashier_name?: boolean; show_customer_balance?: boolean; show_tasqit?: boolean; marketing_mode?: string };
+      const pAny = p as PrintSetting & {
+        show_cashier_name?: boolean;
+        show_customer_balance?: boolean;
+        show_tasqit?: boolean;
+        marketing_mode?: string;
+      };
       const { error } = await supabase.rpc("save_print_settings", {
         _document_type: docType,
         _paper_size: p.paper_size,
@@ -762,30 +767,53 @@ function SalesSettingsPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Checkbox
-                            checked={Boolean((p as unknown as { show_cashier_name?: boolean }).show_cashier_name ?? true)}
-                            onCheckedChange={(v) => updatePrintField(dt.value, "show_cashier_name" as never, v as never)}
+                            checked={Boolean(
+                              (p as unknown as { show_cashier_name?: boolean }).show_cashier_name ??
+                              true,
+                            )}
+                            onCheckedChange={(v) =>
+                              updatePrintField(dt.value, "show_cashier_name" as never, v as never)
+                            }
                           />
                           <span className="text-sm">عرض اسم الكاشير</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Checkbox
-                            checked={Boolean((p as unknown as { show_customer_balance?: boolean }).show_customer_balance)}
-                            onCheckedChange={(v) => updatePrintField(dt.value, "show_customer_balance" as never, v as never)}
+                            checked={Boolean(
+                              (p as unknown as { show_customer_balance?: boolean })
+                                .show_customer_balance,
+                            )}
+                            onCheckedChange={(v) =>
+                              updatePrintField(
+                                dt.value,
+                                "show_customer_balance" as never,
+                                v as never,
+                              )
+                            }
                           />
                           <span className="text-sm">عرض رصيد العميل</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Checkbox
-                            checked={Boolean((p as unknown as { show_tasqit?: boolean }).show_tasqit)}
-                            onCheckedChange={(v) => updatePrintField(dt.value, "show_tasqit" as never, v as never)}
+                            checked={Boolean(
+                              (p as unknown as { show_tasqit?: boolean }).show_tasqit,
+                            )}
+                            onCheckedChange={(v) =>
+                              updatePrintField(dt.value, "show_tasqit" as never, v as never)
+                            }
                           />
                           <span className="text-sm">عرض التقسيط (تسقيط)</span>
                         </div>
                         <div className="space-y-2 pt-2">
                           <Label>وضع التسويق</Label>
                           <Select
-                            value={String((p as unknown as { marketing_mode?: string }).marketing_mode ?? "footer")}
-                            onValueChange={(v) => updatePrintField(dt.value, "marketing_mode" as never, v as never)}
+                            value={String(
+                              (p as unknown as { marketing_mode?: string }).marketing_mode ??
+                                "footer",
+                            )}
+                            onValueChange={(v) =>
+                              updatePrintField(dt.value, "marketing_mode" as never, v as never)
+                            }
                           >
                             <SelectTrigger>
                               <SelectValue />

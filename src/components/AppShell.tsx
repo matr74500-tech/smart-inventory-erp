@@ -308,7 +308,7 @@ export function AppShell({
   const { setting: uiSetting } = useUiTheme();
   useEffect(() => {
     if (loading || !session) return;
-    const start = uiSetting?.start_screen_path;
+    const start = (uiSetting as { start_screen_path?: string } | null)?.start_screen_path;
     if (!start || start === "/" || start === location.pathname) return;
     // only redirect when landing on dashboard root
     if (location.pathname !== "/") return;
@@ -316,7 +316,15 @@ export function AppShell({
     if (!canPage(page)) return;
     if (ADMIN_ONLY.includes(start) && !can("admin")) return;
     void navigate({ to: start as never });
-  }, [loading, session, uiSetting?.start_screen_path, location.pathname, canPage, can, navigate]);
+  }, [
+    loading,
+    session,
+    (uiSetting as { start_screen_path?: string } | null)?.start_screen_path,
+    location.pathname,
+    canPage,
+    can,
+    navigate,
+  ]);
 
   if (loading || !session) {
     return (
