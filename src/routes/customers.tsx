@@ -58,6 +58,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/customers")({
   validateSearch: (search: Record<string, unknown>) => ({
     voucher:
@@ -255,7 +256,7 @@ function CustomersPage() {
     };
     void loadFinancialData();
     const channel = supabase
-      .channel("customer-financial-data")
+      .channel(uniqueChannelName("customer-financial-data"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "customers" },

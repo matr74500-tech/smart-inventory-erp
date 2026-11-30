@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/settings_sales")({
   head: () => ({
     meta: [
@@ -111,7 +112,7 @@ function SettingsSalesPage() {
   useEffect(() => {
     void load();
     const ch = supabase
-      .channel("sales-settings-ui")
+      .channel(uniqueChannelName("sales-settings-ui"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sales_settings" },

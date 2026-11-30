@@ -21,6 +21,7 @@ import { enqueueRpc, isTransientNetworkError } from "@/lib/offline/rpc-queue";
 import { getPrivateSnapshot, savePrivateSnapshot } from "@/lib/offline/inventory-cache";
 import { Badge } from "@/components/ui/badge";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/suppliers")({
   head: () => ({ meta: [{ title: "إدارة الموردين | نظام المخزون الذكي" }] }),
   component: SuppliersPage,
@@ -81,7 +82,7 @@ function SuppliersPage() {
     };
     void load();
     const channel = supabase
-      .channel("supplier-catalog")
+      .channel(uniqueChannelName("supplier-catalog"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "suppliers" },

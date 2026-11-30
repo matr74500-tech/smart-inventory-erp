@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/home_shortcuts")({
   head: () => ({
     meta: [
@@ -84,7 +85,7 @@ function HomeShortcutsPage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("home-shortcuts")
+      .channel(uniqueChannelName("home-shortcuts"))
       .on(
         "postgres_changes",
         {

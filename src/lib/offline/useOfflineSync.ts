@@ -17,8 +17,16 @@ export function useOfflineSync() {
 
   const update = useCallback(async () => {
     setOnline(navigator.onLine);
-    const queue = await getRpcQueue();
-    setPendingCount(getQueue().length + queue.length);
+    let queue: QueuedRpc[] = [];
+    let legacyCount = 0;
+    try {
+      queue = await getRpcQueue();
+      legacyCount = getQueue().length;
+    } catch (error) {
+      // A corrupted local queue must never break the app shell.
+      console.error("offline queue unreadable", error);
+    }
+    setPendingCount(legacyCount + queue.length);
     setConflicts(queue.filter((item) => item.conflict));
     setManuals(queue.filter((item) => item.status === "manual"));
   }, []);

@@ -50,6 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
+    let cancelled = false;
     setLoading(true);
     Promise.all([
       supabase.from("profiles").select("username").eq("id", uid).maybeSingle(),
@@ -59,12 +60,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .select("pages,actions,fields")
         .eq("user_id", uid)
         .maybeSingle(),
-    ]).then(([p, r, cfg]) => {
-      setUsername(p.data?.username ?? null);
-      setRoles((r.data ?? []).map((x) => x.role as Role));
-      setPermissions(cfg.error ? { pages: [], actions: [], fields: [] } : cfg.data);
-      setLoading(false);
-    });
+    ])
+      .then(([p, r, cfg]) => {
+        if (cancelled) return;
+        setUsername(p.data?.username ?? null);
+        setRoles((r.data ?? []).map((x) => x.role as Role));
+        const cfgData = cfg.error ? null : cfg.data;
+        setPermissions(
+          cfg.error
+            ? { pages: [], actions: [], fields: [] }
+            : cfgData
+              ? {
+                  pages: cfgData.pages ?? [],
+                  actions: cfgData.actions ?? [],
+                  fields: cfgData.fields ?? [],
+                }
+              : null,
+        );
+      })
+      .catch((error) => {
+        console.error("auth: failed to load profile/roles/permissions", error);
+        if (cancelled) return;
+        setUsername(null);
+        setRoles([]);
+        setPermissions({ pages: [], actions: [], fields: [] });
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [session?.user.id]);
 
   const can = (...r: Role[]) => roles.includes("admin") || r.some((x) => roles.includes(x));

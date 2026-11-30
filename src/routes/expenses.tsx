@@ -16,6 +16,7 @@ import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/compone
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { format, subDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from "date-fns";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/expenses")({
   head: () => ({
     meta: [
@@ -100,7 +101,7 @@ function ExpensesPage() {
   useEffect(() => {
     void loadExpenses();
     const channel = supabase
-      .channel("general-expenses")
+      .channel(uniqueChannelName("general-expenses"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "general_expenses" },

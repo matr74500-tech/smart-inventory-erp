@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import type { Tables } from "@/integrations/supabase/types";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export type HomeShortcutRow = Tables<"home_shortcuts">;
 
 export function useHomeShortcuts() {
@@ -38,7 +39,7 @@ export function useHomeShortcuts() {
   useEffect(() => {
     if (!userId) return;
     const channel = supabase
-      .channel(`home-shortcuts-${userId}`)
+      .channel(uniqueChannelName(`home-shortcuts-${userId}`))
       .on(
         "postgres_changes",
         {

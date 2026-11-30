@@ -46,9 +46,8 @@ import { LowStockWatcher } from "@/components/LowStockWatcher";
 import { useAuth, ROLE_LABELS, type Role } from "@/lib/auth";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { OfflineQueue } from "@/components/OfflineQueue";
-import { useUiTheme } from "@/hooks/use-ui-theme";
 
-export const NAV: {
+const NAV: {
   to: string;
   label: string;
   icon: typeof Boxes;
@@ -304,7 +303,6 @@ export function AppShell({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [navOpen]);
-
 
   if (loading || !session) {
     return (

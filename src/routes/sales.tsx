@@ -55,6 +55,7 @@ import {
 } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/sales")({
   validateSearch: (search: Record<string, unknown>) => ({
     view: search["view"] === "invoice" ? ("invoice" as const) : ("pos" as const),
@@ -196,7 +197,7 @@ function SalesPage() {
     };
     void loadSettings();
     const ch = supabase
-      .channel("sales-settings-sales-page")
+      .channel(uniqueChannelName("sales-settings-sales-page"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sales_settings" },
@@ -228,7 +229,7 @@ function SalesPage() {
     };
     void loadSalesDefaults();
     const ch = supabase
-      .channel("sales-defaults-page")
+      .channel(uniqueChannelName("sales-defaults-page"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sales_defaults" },
@@ -259,7 +260,7 @@ function SalesPage() {
     };
     void loadScanner();
     const ch = supabase
-      .channel("scanner-settings-sales")
+      .channel(uniqueChannelName("scanner-settings-sales"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "scanner_settings" },
@@ -290,7 +291,7 @@ function SalesPage() {
     };
     void loadPrint();
     const ch = supabase
-      .channel("print-settings-invoice-sales")
+      .channel(uniqueChannelName("print-settings-invoice-sales"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "print_settings" },
@@ -321,7 +322,7 @@ function SalesPage() {
     };
     void loadApp();
     const ch = supabase
-      .channel("app-settings-sales")
+      .channel(uniqueChannelName("app-settings-sales"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "app_settings" },
@@ -401,7 +402,7 @@ function SalesPage() {
   useEffect(() => {
     void refreshDrafts();
     const channel = supabase
-      .channel("sales-drafts")
+      .channel(uniqueChannelName("sales-drafts"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sales_invoices" },
@@ -427,7 +428,7 @@ function SalesPage() {
     };
     void loadCustomers();
     const channel = supabase
-      .channel("sales-customers")
+      .channel(uniqueChannelName("sales-customers"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "customers" },
@@ -579,9 +580,7 @@ function SalesPage() {
     0,
   );
   const rawDiscountVal = Number(discount) || 0;
-  const maxDiscPct = Number(
-    (uiSetting as { max_discount_percent?: number } | null)?.max_discount_percent ?? 100,
-  );
+  const maxDiscPct = Number(uiSetting?.max_discount_percent ?? 100);
   const discountVal = Math.min(
     rawDiscountVal,
     Number.isFinite(maxDiscPct) ? (maxDiscPct / 100) * subtotal : rawDiscountVal,
@@ -1522,34 +1521,18 @@ function SalesPage() {
                       placeholder="0"
                       max={String(
                         (
-                          (Number(
-                            (uiSetting as { max_discount_percent?: number } | null)
-                              ?.max_discount_percent ?? 100,
-                          ) /
-                            100) *
+                          (Number(uiSetting?.max_discount_percent ?? 100) / 100) *
                           Math.max(0, subtotal)
                         ).toFixed(2),
                       )}
                     />
-                    {Number(
-                      (uiSetting as { max_discount_percent?: number } | null)
-                        ?.max_discount_percent ?? 100,
-                    ) < 100 &&
+                    {Number(uiSetting?.max_discount_percent ?? 100) < 100 &&
                       subtotal > 0 &&
                       Number(discount || 0) >
-                        (Number(
-                          (uiSetting as { max_discount_percent?: number } | null)
-                            ?.max_discount_percent ?? 100,
-                        ) /
-                          100) *
-                          subtotal && (
+                        (Number(uiSetting?.max_discount_percent ?? 100) / 100) * subtotal && (
                         <p className="text-[10px] text-destructive">
-                          الحد الأقصى للخصم{" "}
-                          {Number(
-                            (uiSetting as { max_discount_percent?: number } | null)
-                              ?.max_discount_percent ?? 100,
-                          )}
-                          % من المجموع الفرعي.
+                          الحد الأقصى للخصم {Number(uiSetting?.max_discount_percent ?? 100)}% من
+                          المجموع الفرعي.
                         </p>
                       )}
                   </div>
@@ -2022,37 +2005,22 @@ function SalesPage() {
                       <div className="text-center text-sm mb-2 font-medium">{mkHeader}</div>
                     )}
                     <div className="border-b pb-3 mb-3">
-                      {(ps?.show_logo ?? true) &&
-                        (est as { logo_url?: string } | null)?.logo_url && (
-                          <img
-                            src={(est as { logo_url?: string } | null)?.logo_url ?? ""}
-                            alt=""
-                            className="h-14 object-contain mb-2"
-                          />
-                        )}
+                      {(ps?.show_logo ?? true) && est?.logo_url && (
+                        <img src={est.logo_url} alt="" className="h-14 object-contain mb-2" />
+                      )}
                       {(ps?.show_shop_name ?? true) && (
                         <h2 className="text-lg font-bold">
-                          {(est as { business_name?: string } | null)?.business_name ||
-                            (est as { shop_name?: string } | null)?.shop_name ||
-                            "المحل"}
+                          {est?.business_name || est?.shop_name || "المحل"}
                         </h2>
                       )}
-                      {(ps?.show_shop_address ?? false) &&
-                        (est as { address?: string } | null)?.address && (
-                          <p className="text-sm">{(est as { address?: string } | null)?.address}</p>
-                        )}
-                      {(ps?.show_shop_phone ?? false) &&
-                        ((est as { contact_numbers?: string } | null)?.contact_numbers ||
-                          (est as { phone?: string } | null)?.phone) && (
-                          <p className="text-sm">
-                            {(est as { contact_numbers?: string } | null)?.contact_numbers ||
-                              (est as { phone?: string } | null)?.phone}
-                          </p>
-                        )}
-                      {(est as { business_activity?: string } | null)?.business_activity && (
-                        <p className="text-xs text-gray-600">
-                          {(est as { business_activity?: string } | null)?.business_activity}
-                        </p>
+                      {(ps?.show_shop_address ?? false) && est?.address && (
+                        <p className="text-sm">{est.address}</p>
+                      )}
+                      {(ps?.show_shop_phone ?? false) && (est?.contact_numbers || est?.phone) && (
+                        <p className="text-sm">{est?.contact_numbers || est?.phone}</p>
+                      )}
+                      {est?.business_activity && (
+                        <p className="text-xs text-gray-600">{est.business_activity}</p>
                       )}
                     </div>
                     {(ps?.show_date_time ?? true) && (

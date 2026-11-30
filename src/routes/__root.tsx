@@ -47,6 +47,11 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
     <div dir="rtl" className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold text-foreground">تعذر تحميل الصفحة</h1>
+        {error instanceof Error && error.message ? (
+          <p dir="ltr" className="mt-3 break-words text-xs text-muted-foreground">
+            {error.message}
+          </p>
+        ) : null}
         <div className="mt-6 flex justify-center gap-2">
           <button
             onClick={() => {

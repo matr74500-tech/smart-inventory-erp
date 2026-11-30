@@ -25,6 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/movements")({
   head: () => ({
     meta: [
@@ -100,7 +101,7 @@ function MovementsPage() {
     };
     void loadMovements();
     const channel = supabase
-      .channel("stock-movements-page")
+      .channel(uniqueChannelName("stock-movements-page"))
       .on("postgres_changes", { event: "*", schema: "public", table: "stock_movements" }, () => {
         void loadMovements();
       })

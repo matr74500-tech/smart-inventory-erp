@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/activity_log")({
   head: () => ({
     meta: [
@@ -74,7 +75,7 @@ function ActivityLogPage() {
     void loadLogs();
     void loadUsers();
     const channel = supabase
-      .channel("system-activity-log")
+      .channel(uniqueChannelName("system-activity-log"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "system_activity_log" },

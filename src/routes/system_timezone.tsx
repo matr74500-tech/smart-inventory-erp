@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/system_timezone")({
   head: () => ({
     meta: [
@@ -66,7 +67,7 @@ function SystemTimezonePage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("system-timezone")
+      .channel(uniqueChannelName("system-timezone"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "system_timezone" },

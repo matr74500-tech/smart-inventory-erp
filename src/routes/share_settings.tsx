@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/share_settings")({
   head: () => ({
     meta: [
@@ -60,7 +61,7 @@ function ShareSettingsPage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("share-settings")
+      .channel(uniqueChannelName("share-settings"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "share_settings" },

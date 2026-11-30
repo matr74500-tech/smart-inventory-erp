@@ -19,6 +19,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/purchase_orders")({
   head: () => ({ meta: [{ title: "أوامر الشراء والنواقص | نظام المخزون الذكي" }] }),
   component: PurchaseOrdersPage,
@@ -62,7 +63,7 @@ function PurchaseOrdersPage() {
   useEffect(() => {
     void loadAll();
     const channel = supabase
-      .channel("purchase-order-list")
+      .channel(uniqueChannelName("purchase-order-list"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "purchase_orders" },

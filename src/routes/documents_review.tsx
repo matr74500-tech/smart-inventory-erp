@@ -119,7 +119,7 @@ function DocumentsReviewPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [sales, search, statusFilter, onlyBackdated, filterRowDate]);
+  }, [sales, search, statusFilter, onlyBackdated, dateFrom, dateTo, filterRowDate]);
 
   const filteredReturns = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -143,7 +143,7 @@ function DocumentsReviewPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [returns, search, statusFilter, onlyBackdated, filterRowDate]);
+  }, [returns, search, statusFilter, onlyBackdated, dateFrom, dateTo, filterRowDate]);
 
   const filteredVouchers = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -170,7 +170,7 @@ function DocumentsReviewPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [vouchers, tab, search, statusFilter, onlyBackdated, filterRowDate]);
+  }, [vouchers, tab, search, statusFilter, onlyBackdated, dateFrom, dateTo, filterRowDate]);
 
   const summary = useMemo(() => {
     if (tab === "sales") {

@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/barcode_labels")({
   head: () => ({
     meta: [
@@ -76,7 +77,7 @@ function BarcodeLabelSettingsPage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("barcode-label-settings")
+      .channel(uniqueChannelName("barcode-label-settings"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "barcode_label_settings" },

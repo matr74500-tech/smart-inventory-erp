@@ -11,6 +11,7 @@ import { useInventory } from "@/hooks/use-inventory";
 import { writeSheet } from "@/lib/inventory-utils";
 import type { Tables } from "@/integrations/supabase/types";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/reports")({
   head: () => ({ meta: [{ title: "تقارير المبيعات والحركة اليومية | نظام المخزون الذكي" }] }),
   component: ReportsPage,
@@ -74,7 +75,7 @@ function ReportsPage() {
     setLoading(true);
     void loadReport();
     const channel = supabase
-      .channel(`reports-${businessDate}`)
+      .channel(uniqueChannelName(`reports-${businessDate}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "sales_invoices" },

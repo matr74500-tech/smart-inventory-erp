@@ -15,6 +15,7 @@ import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/compone
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/sales_settings")({
   head: () => ({
     meta: [
@@ -128,7 +129,7 @@ function SalesSettingsPage() {
     void loadData();
     const channels = [
       supabase
-        .channel("sales-defaults")
+        .channel(uniqueChannelName("sales-defaults"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "sales_defaults" },
@@ -136,7 +137,7 @@ function SalesSettingsPage() {
         )
         .subscribe(),
       supabase
-        .channel("print-settings")
+        .channel(uniqueChannelName("print-settings"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "print_settings" },

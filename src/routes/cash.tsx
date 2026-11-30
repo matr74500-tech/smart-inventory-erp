@@ -12,6 +12,7 @@ import { useInventory } from "@/hooks/use-inventory";
 import type { Tables } from "@/integrations/supabase/types";
 import { enqueueRpc } from "@/lib/offline/rpc-queue";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/cash")({
   head: () => ({ meta: [{ title: "الصندوق والإقفال اليومي | نظام المخزون الذكي" }] }),
   component: CashPage,
@@ -92,7 +93,7 @@ function CashPage() {
     setLoading(true);
     void loadCashData();
     const channel = supabase
-      .channel(`cash-${businessDate}`)
+      .channel(uniqueChannelName(`cash-${businessDate}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "cash_transactions" },
@@ -124,7 +125,7 @@ function CashPage() {
     };
     void load();
     const channel = supabase
-      .channel("cash-shifts")
+      .channel(uniqueChannelName("cash-shifts"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "cash_shifts" },
@@ -160,7 +161,7 @@ function CashPage() {
     };
     void load();
     const channel = supabase
-      .channel(`cash-shift-tx-${openShift.id}`)
+      .channel(uniqueChannelName(`cash-shift-tx-${openShift.id}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "cash_transactions" },

@@ -26,6 +26,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/sales_reps")({
   head: () => ({
     meta: [
@@ -112,7 +113,7 @@ function SalesRepsPage() {
     void loadData();
     const channels = [
       supabase
-        .channel("sales-reps")
+        .channel(uniqueChannelName("sales-reps"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "sales_representatives" },
@@ -120,7 +121,7 @@ function SalesRepsPage() {
         )
         .subscribe(),
       supabase
-        .channel("rep-commissions")
+        .channel(uniqueChannelName("rep-commissions"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "rep_commissions" },
@@ -128,7 +129,7 @@ function SalesRepsPage() {
         )
         .subscribe(),
       supabase
-        .channel("price-categories")
+        .channel(uniqueChannelName("price-categories"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "price_categories" },
@@ -136,7 +137,7 @@ function SalesRepsPage() {
         )
         .subscribe(),
       supabase
-        .channel("product-free-prices")
+        .channel(uniqueChannelName("product-free-prices"))
         .on(
           "postgres_changes",
           { event: "*", schema: "public", table: "product_free_prices" },

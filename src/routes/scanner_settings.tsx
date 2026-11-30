@@ -13,6 +13,7 @@ import { Select } from "@/components/ui/select";
 import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/scanner_settings")({
   head: () => ({
     meta: [
@@ -66,7 +67,7 @@ function ScannerSettingsPage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("scanner-settings")
+      .channel(uniqueChannelName("scanner-settings"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "scanner_settings" },

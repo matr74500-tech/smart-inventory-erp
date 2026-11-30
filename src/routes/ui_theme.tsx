@@ -14,6 +14,7 @@ import { SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/compone
 import { Checkbox } from "@/components/ui/checkbox";
 import { parseFeatureFlags, parseVisibleColumns } from "@/lib/uiTheme";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export const Route = createFileRoute("/ui_theme")({
   head: () => ({
     meta: [
@@ -107,7 +108,7 @@ function UiThemePage() {
   useEffect(() => {
     void loadData();
     const channel = supabase
-      .channel("ui-theme-settings")
+      .channel(uniqueChannelName("ui-theme-settings"))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "ui_theme_settings" },

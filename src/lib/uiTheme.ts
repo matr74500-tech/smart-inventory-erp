@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import type { Tables } from "@/integrations/supabase/types";
 
+import { uniqueChannelName } from "@/lib/realtime";
 export type UiThemeSetting = Tables<"ui_theme_settings">;
 
 const FONT_MAP: Record<string, string> = {
@@ -89,7 +90,7 @@ export function useUiTheme() {
   useEffect(() => {
     if (!userId) return;
     const channel = supabase
-      .channel(`ui-theme-${userId}`)
+      .channel(uniqueChannelName(`ui-theme-${userId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "ui_theme_settings" },
