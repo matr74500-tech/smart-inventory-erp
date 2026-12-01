@@ -111,6 +111,24 @@ const NAV: {
     group: "المبيعات",
   },
   {
+    to: "/accounting/accounts",
+    label: "دليل الحسابات",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/trial-balance",
+    label: "ميزان المراجعة",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/general-ledger",
+    label: "دفتر الأستاذ",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/cash",
     label: "الصندوق والإقفال",
     icon: Wallet,
