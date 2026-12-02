@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import { Search, Keyboard, Zap, FileText, ShoppingCart, Users, Wallet, CreditCard, Boxes, Truck, ClipboardCheck, ArrowLeftRight, Receipt, RotateCcw, Settings, LayoutDashboard, BarChart, BookOpen, Calculator, Package, Tag, Bell, MoreHorizontal } from "lucide-react";
+import { Search, Keyboard, Zap, FileText, ShoppingCart, ShoppingBag, Users, Wallet, CreditCard, Boxes, Truck, ClipboardCheck, ArrowLeftRight, Receipt, RotateCcw, Settings, LayoutDashboard, BarChart, BookOpen, Calculator, Package, Tag, Bell, MoreHorizontal, ClipboardList } from "lucide-react";
 import { useNavigate, useLocation } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth";
 import { pageForPath } from "@/lib/permissions";
