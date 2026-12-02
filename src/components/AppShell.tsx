@@ -219,6 +219,18 @@ const NAV: {
     group: "المحاسبة",
   },
   {
+    to: "/accounting/recurring-journals",
+    label: "القيود المتكررة",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/exchange-rates",
+    label: "أسعار الصرف",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/journal-entry",
     label: "قيد يومية يدوي",
     icon: BookOpen,
