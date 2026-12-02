@@ -171,6 +171,18 @@ const NAV: {
     group: "المحاسبة",
   },
   {
+    to: "/accounting/budgets",
+    label: "الموازنات",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/fx-revaluation",
+    label: "إعادة تقييم العملات",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/journal-entry",
     label: "قيد يومية يدوي",
     icon: BookOpen,
