@@ -138,7 +138,7 @@ BEGIN
       'sale',
       -line.quantity,
       auth.uid(),
-      'فاتورة بيع ' || coalesce(inv.number, inv.id::text)
+      'فاتورة بيع ' || coalesce(inv.number::text, inv.id::text)
         || CASE WHEN _operation_id IS NOT NULL THEN ' [op:' || _operation_id::text || ']' ELSE '' END
     );
   END LOOP;
