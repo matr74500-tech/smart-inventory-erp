@@ -302,7 +302,8 @@ export function AppShell({
         </div>
       </aside>
 
-export function AppShell({ title, requiredRoles, children }: AppShellProps) {
+export function AppShell(props: AppShellProps) {
+  const { title, requiredRoles, children } = props;
   const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
