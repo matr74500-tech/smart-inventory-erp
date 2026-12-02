@@ -146,163 +146,7 @@ const NAV: {
 ];
 const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
 
-export function AppShell({
-  title,
-  roles,
-  children,
-}: {
-  title: string;
-  roles?: Role[];
-  children: ReactNode;
-}) {
-  const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [logoutOpen, setLogoutOpen] = useState(false);
-  const [wipeLocal, setWipeLocal] = useState(true);
-  const [navOpen, setNavOpen] = useState(false);
-
-  useEffect(() => {
-    if (!loading && !session) navigate({ to: "/login" });
-  }, [loading, session, navigate]);
-
-  useEffect(() => {
-    if (searchOpen || logoutOpen) setNavOpen(false);
-  }, [searchOpen, logoutOpen]);
-
-  const prevPath = useRef(location.pathname);
-  useEffect(() => {
-    if (prevPath.current !== location.pathname) {
-      prevPath.current = location.pathname;
-      setNavOpen(false);
-    }
-  }, [location.pathname]);
-
-  useEffect(() => {
-    if (!navOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setNavOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [navOpen]);
-
-  if (loading || !session) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loader2 className="size-8 animate-spin text-primary" />
-      </div>
-    );
-  }
-
-  const allowed =
-    canPage(pageForPath(location.pathname)) &&
-    (!ADMIN_ONLY.includes(location.pathname) || can("admin"));
-
-  // Group nav items by group
-  const groups = NAV.reduce<Record<string, typeof NAV>>((acc, n) => {
-    if (!canPage(pageForPath(n.to))) return acc;
-    if (ADMIN_ONLY.includes(n.to) && !can("admin")) return acc;
-    const g = n.group || "الأدوات";
-    if (!acc[g]) acc[g] = [];
-    acc[g].push(n);
-    return acc;
-  }, {});
-  const groupOrder = [
-    "الرئيسية",
-    "المخزون",
-    "المشتريات",
-    "المبيعات",
-    "التقارير",
-    "الأدوات",
-    "الإعدادات",
-    "إدارة النظام",
-  ];
-  const sortedGroups = groupOrder.filter((g) => groups[g]);
-
-  return (
-    <div dir="rtl" className="min-h-screen bg-background print:block">
-      <div
-        className={`no-print fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 print:hidden ${
-          navOpen ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={() => setNavOpen(false)}
-        aria-hidden
-      />
-
-      <aside
-        className={`no-print fixed inset-y-0 right-0 z-50 flex w-72 max-w-[90vw] flex-col bg-sidebar text-sidebar-foreground shadow-2xl transition-transform duration-300 ease-out print:hidden ${
-          navOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-        aria-hidden={!navOpen}
-      >
-        <div className="flex h-full w-full flex-col">
-          <div className="flex items-center gap-2 border-b border-sidebar-border p-5 bg-sidebar/95 backdrop-blur">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 font-display text-xl font-bold tracking-tight">
-                <span className="text-primary">مخزوني</span>
-                <span className="opacity-50">ERP</span>
-              </div>
-              <div className="text-xs opacity-60 font-medium">نقاط البيع وإدارة المخزون</div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setNavOpen(false)}
-              className="rounded-lg p-2 hover:bg-sidebar-accent"
-              aria-label="إغلاق القائمة"
-            >
-              <X className="size-5" />
-            </Button>
-          </div>
-          <nav className="flex-1 overflow-y-auto p-3 flex flex-col gap-1">
-            {sortedGroups.map((g) => (
-              <div key={g} className="mb-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-sidebar-foreground/60 px-3 mb-2">
-                  {g}
-                </h3>
-                {groups[g].map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to}
-                    activeOptions={{ exact: n.to === "/" }}
-                    className={cn(
-                      "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm whitespace-nowrap transition-colors",
-                      location.pathname === n.to
-                        ? "bg-sidebar-primary text-sidebar-primary-foreground"
-                        : "hover:bg-sidebar-accent text-sidebar-foreground",
-                    )}
-                  >
-                    <n.icon className="size-5 shrink-0" />
-                    <span>{n.label}</span>
-                    <ChevronRight className="size-4 opacity-0 group-hover:opacity-100 ml-auto transition-opacity" />
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </nav>
-          <div className="p-4 border-t border-sidebar-border bg-sidebar/80 backdrop-blur">
-            <div className="flex-1">
-              <div className="font-semibold text-sm">{username}</div>
-              <div className="text-xs opacity-60 font-medium">
-                {myRoles.map((r) => ROLE_LABELS[r]).join("، ")}
-              </div>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => setLogoutOpen(true)}
-              className="rounded-lg p-2 hover:bg-sidebar-accent"
-              aria-label="تسجيل الخروج"
-            >
-              <LogOut className="size-5" />
-            </Button>
-          </div>
-        </div>
-      </aside>
-
-function AppShellFn(props: AppShellProps) {
+export function AppShellFn(props: AppShellProps) {
   const { title, requiredRoles, children } = props;
   const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
   const location = useLocation();
@@ -459,7 +303,7 @@ function AppShellFn(props: AppShellProps) {
                     {myRoles.map((r) => ROLE_LABELS[r]).join("، ")}
                   </div>
                 </>
-              }
+              )}
             </div>
             <Button
               variant="ghost"
@@ -483,7 +327,6 @@ function AppShellFn(props: AppShellProps) {
               </Button>
             )}
           </div>
-        </div>
         </div>
       </aside>
 
@@ -582,11 +425,9 @@ function AppShellFn(props: AppShellProps) {
                   ))}
                 </div>
               </div>
-              <DialogFooter>
-                <Button onClick={() => setShortcutsOpen(false)}>فهمت</Button>
-              </DialogFooter>
-            </Dialog>
-          )}
+            </DialogContent>
+          </Dialog>
+        )}
         {allowed ? (
           children
         ) : (
@@ -632,6 +473,6 @@ function AppShellFn(props: AppShellProps) {
       </Dialog>
     </div>
   );
-
 }
+
 export const AppShell = AppShellFn;
