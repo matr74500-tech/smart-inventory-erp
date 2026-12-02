@@ -44,7 +44,7 @@ function RecurringJournalsPage() {
       await supabase.from("recurring_journal_lines").delete().eq("recurring_journal_id", editing.id);
     } else {
       const { data } = await supabase.from("recurring_journals").insert({ ...form, lines: undefined }).select().single();
-      editing = data;
+      setEditing(data);
     }
     const lines = form.lines.map((l, i) => ({ recurring_journal_id: editing.id, line_no: i + 1, account_id: l.account_id, description: l.description, debit_base: l.debit, credit_base: l.credit }));
     await supabase.from("recurring_journal_lines").insert(lines);

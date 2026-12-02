@@ -602,3 +602,35 @@ export function AppShell({
       </main>
 
       <Dialog open={logoutOpen} onOpenChange={setLogoutOpen}>
+        <DialogContent dir="rtl" className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>تسجيل الخروج</DialogTitle>
+          </DialogHeader>
+          <div className="flex items-center gap-2 py-2">
+            <Checkbox
+              id="wipe-local-data"
+              checked={wipeLocal}
+              onCheckedChange={(v) => setWipeLocal(v === true)}
+            />
+            <label htmlFor="wipe-local-data" className="text-sm cursor-pointer">
+              مسح البيانات المحلية المخزنة على هذا الجهاز
+            </label>
+          </div>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setLogoutOpen(false)}>
+              إلغاء
+            </Button>
+            <Button
+              onClick={() => {
+                setLogoutOpen(false);
+                void signOut(wipeLocal);
+              }}
+            >
+              خروج
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
