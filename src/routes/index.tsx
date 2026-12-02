@@ -4,7 +4,7 @@ import {
   Boxes, ClipboardCheck, ArrowLeftRight, Truck, Search,
   AlertTriangle, Warehouse, Package, ShoppingCart, FileText,
   Receipt, Users, Tags, Bell, Move, Wallet, CreditCard,
-  RotateCcw, Settings, Package, DollarSign, TrendingUp,
+  RotateCcw, Settings, DollarSign, TrendingUp,
   TrendingDown, Activity, ShoppingBag, ClipboardList,
   Calendar, Target, Gauge, RefreshCw, LayoutDashboard,
   Grid, List, Menu, X, Plus, Minimize, Maximize

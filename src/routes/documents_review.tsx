@@ -607,21 +607,21 @@ function DocumentTable({
                   لا توجد نتائج مطابقة للفلاتر
                 </TableCell>
               </TableRow>
-            ) : (
-              rows.map(row => (
-                <TableRow key={row.id} className={cn(row.is_backdated ? "bg-amber-50/80 dark:bg-amber-950/20" : "", "hover:bg-muted/30")}>
-                  {columns.map(col => (
-                    <TableCell key={col.key} className={cn("p-2", col.width)}>
-                      {col.key === "select" ? (
-                        <Checkbox checked={selectedRows.has(row.id)} onCheckedChange={e => onToggleRow(row.id)} />
-                      ) : (
-                        <Cell row={row} colKey={col.key} />
-                      )}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))}
-            )}
+              ) : (
+                rows.map(row => (
+                  <TableRow key={row.id} className={cn(row.is_backdated ? "bg-amber-50/80 dark:bg-amber-950/20" : "", "hover:bg-muted/30")}>
+                    {columns.map(col => (
+                      <TableCell key={col.key} className={cn("p-2", col.width)}>
+                        {col.key === "select" ? (
+                          <Checkbox checked={selectedRows.has(row.id)} onCheckedChange={e => onToggleRow(row.id)} />
+                        ) : (
+                          <Cell row={row} colKey={col.key} />
+                        )}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              )}
           </TableBody>
         </Table>
       </div>
