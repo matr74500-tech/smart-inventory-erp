@@ -302,7 +302,7 @@ export function AppShell({
         </div>
       </aside>
 
-export function AppShell(props: AppShellProps) {
+function AppShellFn(props: AppShellProps) {
   const { title, requiredRoles, children } = props;
   const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
   const location = useLocation();
@@ -632,4 +632,6 @@ export function AppShell(props: AppShellProps) {
       </Dialog>
     </div>
   );
+
 }
+export const AppShell = AppShellFn;
