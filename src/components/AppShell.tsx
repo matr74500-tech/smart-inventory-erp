@@ -111,6 +111,12 @@ const NAV: {
     group: "المبيعات",
   },
   {
+    to: "/accounting/dashboard",
+    label: "لوحة تحكم المحاسبة",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/accounts",
     label: "دليل الحسابات",
     icon: BookOpen,
