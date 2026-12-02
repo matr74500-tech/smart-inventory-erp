@@ -183,6 +183,24 @@ const NAV: {
     group: "المحاسبة",
   },
   {
+    to: "/accounting/balance-sheet",
+    label: "قائمة المركز المالي",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/income-statement",
+    label: "قائمة الدخل",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/cash-flow",
+    label: "قائمة التدفقات النقدية",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/journal-entry",
     label: "قيد يومية يدوي",
     icon: BookOpen,
