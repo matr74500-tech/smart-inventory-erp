@@ -67,7 +67,7 @@ import { OfflineQueue } from "@/components/OfflineQueue";
 
 interface AppShellProps {
   title: string;
-  roles?: Role[];
+  requiredRoles?: Role[];
   children: ReactNode;
 }
 
@@ -302,7 +302,7 @@ export function AppShell({
         </div>
       </aside>
 
-export function AppShell({ title, roles, children }: AppShellProps) {
+export function AppShell({ title, requiredRoles, children }: AppShellProps) {
   const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
