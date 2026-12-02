@@ -65,6 +65,12 @@ import { useAuth, ROLE_LABELS, type Role } from "@/lib/auth";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import { OfflineQueue } from "@/components/OfflineQueue";
 
+interface AppShellProps {
+  title: string;
+  roles?: Role[];
+  children: ReactNode;
+}
+
 const NAV: {
   to: string;
   label: string;
@@ -296,15 +302,7 @@ export function AppShell({
         </div>
       </aside>
 
-export function AppShell({
-  title,
-  roles,
-  children,
-}: {
-  title: string;
-  roles?: Role[];
-  children: ReactNode;
-}) {
+export function AppShell({ title, roles, children }: AppShellProps) {
   const { session, loading, username, roles: myRoles, canPage, can, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
