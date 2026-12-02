@@ -231,6 +231,18 @@ const NAV: {
     group: "المحاسبة",
   },
   {
+    to: "/accounting/tax-codes",
+    label: "أكواد الضرائب",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/vat-return",
+    label: "إقرار ضريبة القيمة المضافة",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/journal-entry",
     label: "قيد يومية يدوي",
     icon: BookOpen,
