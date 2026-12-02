@@ -201,6 +201,24 @@ const NAV: {
     group: "المحاسبة",
   },
   {
+    to: "/accounting/budget-vs-actual",
+    label: "الموازنة مقابل الفعلي",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/cost-centers",
+    label: "مراكز التكلفة",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
+    to: "/accounting/projects",
+    label: "المشاريع",
+    icon: BookOpen,
+    group: "المحاسبة",
+  },
+  {
     to: "/accounting/journal-entry",
     label: "قيد يومية يدوي",
     icon: BookOpen,
