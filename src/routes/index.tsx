@@ -7,7 +7,7 @@ import {
   RotateCcw, Settings, DollarSign, TrendingUp,
   TrendingDown, Activity, ShoppingBag, ClipboardList,
   Calendar, Target, Gauge, RefreshCw, LayoutDashboard,
-  Grid, List, Menu, X, Plus, Minimize, Maximize
+  Grid, List, Menu, X, Plus, Minimize, Maximize, Database
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useInventory } from "@/hooks/use-inventory";
