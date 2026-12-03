@@ -34,6 +34,8 @@ import {
   CreditCard,
   Barcode,
   Palette,
+  Tag,
+  BarChart,
   Move,
   Share2,
   Clock,
@@ -68,6 +70,7 @@ import { OfflineQueue } from "@/components/OfflineQueue";
 interface AppShellProps {
   title: string;
   requiredRoles?: Role[];
+  roles?: string[];
   children: ReactNode;
 }
 
@@ -81,68 +84,368 @@ const NAV: {
 }[] = [
   { to: "/", label: "الرئيسية", icon: LayoutDashboard, group: "الرئيسية" },
   { to: "/inventory", label: "الأصناف والمخزون", icon: Boxes, group: "المخزون" },
-  { to: "/stocktake", label: "الجرد والإدخال", icon: ClipboardCheck, roles: ["storekeeper"], group: "المخزون" },
-  { to: "/transfers", label: "التحويلات", icon: ArrowLeftRight, roles: ["storekeeper"], group: "المخزون" },
+  {
+    to: "/stocktake",
+    label: "الجرد والإدخال",
+    icon: ClipboardCheck,
+    roles: ["storekeeper"],
+    group: "المخزون",
+  },
+  {
+    to: "/transfers",
+    label: "التحويلات",
+    icon: ArrowLeftRight,
+    roles: ["storekeeper"],
+    group: "المخزون",
+  },
   { to: "/reorders", label: "التوريد", icon: Truck, roles: ["storekeeper"], group: "المخزون" },
   { to: "/labels", label: "ملصقات الباركود", icon: Tags, group: "المخزون" },
   { to: "/catalog", label: "كتالوج PDF", icon: FileText, group: "المخزون" },
-  { to: "/purchases", label: "فاتورة مشتريات", icon: ShoppingCart, roles: ["storekeeper"], group: "المشتريات" },
+  {
+    to: "/purchases",
+    label: "فاتورة مشتريات",
+    icon: ShoppingCart,
+    roles: ["storekeeper"],
+    group: "المشتريات",
+  },
   { to: "/suppliers", label: "الموردون", icon: Truck, roles: ["storekeeper"], group: "المشتريات" },
-  { to: "/purchase_orders", label: "أوامر الشراء", icon: ShoppingCart, roles: ["storekeeper"], group: "المشتريات" },
-  { to: "/sales", label: "المبيعات", icon: ShoppingCart, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/sales/pos", label: "نقطة البيع (POS)", icon: ShoppingCart, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/sales/quick", label: "بيع سريع", icon: Zap, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/sales/invoice", label: "فاتورة مفصلة", icon: FileText, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/customers", label: "العملاء", icon: Users, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/account_statements", label: "كشوفات الحسابات", icon: BookOpen, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/documents_review", label: "مراجعة الفواتير والسندات", icon: FileSearch, roles: ["storekeeper", "cashier"], group: "المبيعات" },
-  { to: "/cash", label: "الصندوق والإقفال", icon: Wallet, roles: ["storekeeper", "cashier"], group: "المبيعات" },
+  {
+    to: "/purchase_orders",
+    label: "أوامر الشراء",
+    icon: ShoppingCart,
+    roles: ["storekeeper"],
+    group: "المشتريات",
+  },
+  {
+    to: "/sales",
+    label: "المبيعات",
+    icon: ShoppingCart,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/sales/pos",
+    label: "نقطة البيع (POS)",
+    icon: ShoppingCart,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/sales/quick",
+    label: "بيع سريع",
+    icon: Zap,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/sales/invoice",
+    label: "فاتورة مفصلة",
+    icon: FileText,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/customers",
+    label: "العملاء",
+    icon: Users,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/account_statements",
+    label: "كشوفات الحسابات",
+    icon: BookOpen,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/documents_review",
+    label: "مراجعة الفواتير والسندات",
+    icon: FileSearch,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
+  {
+    to: "/cash",
+    label: "الصندوق والإقفال",
+    icon: Wallet,
+    roles: ["storekeeper", "cashier"],
+    group: "المبيعات",
+  },
   { to: "/returns", label: "المرتجعات والمردودات", icon: RotateCcw, group: "الأدوات" },
-  { to: "/expenses", label: "المصروفات العامة", icon: CreditCard, roles: ["storekeeper"], group: "الأدوات" },
+  {
+    to: "/expenses",
+    label: "المصروفات العامة",
+    icon: CreditCard,
+    roles: ["storekeeper"],
+    group: "الأدوات",
+  },
   { to: "/reports", label: "التقارير", icon: FileText, roles: ["storekeeper"], group: "التقارير" },
   { to: "/alerts", label: "تنبيهات المخزون", icon: Bell, group: "التقارير" },
 
-  { to: "/accounting/dashboard", label: "لوحة تحكم المحاسبة", icon: LayoutDashboard, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/trial-balance", label: "ميزان المراجعة", icon: BookOpen, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/general-ledger", label: "دفتر الأستاذ", icon: BookOpen, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/balance-sheet", label: "قائمة المركز المالي", icon: FileText, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/income-statement", label: "قائمة الدخل", icon: TrendingUp, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/cash-flow", label: "التدفقات النقدية", icon: ArrowLeftRight, group: "المحاسبة", subgroup: "التقارير المالية" },
-  { to: "/accounting/aging", label: "أعمار الديون", icon: Calendar, group: "المحاسبة", subgroup: "الذمم" },
-  { to: "/accounting/customer-statement", label: "كشف حساب عميل", icon: Users, group: "المحاسبة", subgroup: "الذمم" },
-  { to: "/accounting/vat-return", label: "إقرار ضريبة القيمة المضافة", icon: Calculator, group: "المحاسبة", subgroup: "الضرائب" },
-  { to: "/accounting/tax-codes", label: "أكواد الضرائب", icon: Tag, group: "المحاسبة", subgroup: "الضرائب" },
-  { to: "/accounting/vat-report", label: "تقرير ضريبة القيمة المضافة", icon: BarChart, group: "المحاسبة", subgroup: "الضرائب" },
-  { to: "/accounting/accounts", label: "دليل الحسابات", icon: BookOpen, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/journal-entry", label: "قيد يومية يدوي", icon: FileText, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/recurring-journals", label: "القيود المتكررة", icon: RotateCcw, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/exchange-rates", label: "أسعار الصرف", icon: ArrowLeftRight, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/budgets", label: "الموازنات", icon: Target, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/budget-vs-actual", label: "الموازنة مقابل الفعلي", icon: BarChart, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/cost-centers", label: "مراكز التكلفة", icon: Building2, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/projects", label: "المشاريع", icon: Flag, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/bank-reconciliation", label: "مطابقة البنك", icon: Wallet, group: "المحاسبة", subgroup: "الأصول والبنك" },
-  { to: "/accounting/fixed-assets", label: "الأصول الثابتة", icon: Package, group: "المحاسبة", subgroup: "الأصول والبنك" },
-  { to: "/accounting/audit-log", label: "سجل التدقيق", icon: ClipboardList, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/period-locks", label: "قفل الفترات", icon: Lock, group: "المحاسبة", subgroup: "الإعدادات" },
-  { to: "/accounting/fx-revaluation", label: "إعادة تقييم العملات", icon: RotateCcw, group: "المحاسبة", subgroup: "الإعدادات" },
+  {
+    to: "/accounting/dashboard",
+    label: "لوحة تحكم المحاسبة",
+    icon: LayoutDashboard,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/trial-balance",
+    label: "ميزان المراجعة",
+    icon: BookOpen,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/general-ledger",
+    label: "دفتر الأستاذ",
+    icon: BookOpen,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/balance-sheet",
+    label: "قائمة المركز المالي",
+    icon: FileText,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/income-statement",
+    label: "قائمة الدخل",
+    icon: TrendingUp,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/cash-flow",
+    label: "التدفقات النقدية",
+    icon: ArrowLeftRight,
+    group: "المحاسبة",
+    subgroup: "التقارير المالية",
+  },
+  {
+    to: "/accounting/aging",
+    label: "أعمار الديون",
+    icon: Calendar,
+    group: "المحاسبة",
+    subgroup: "الذمم",
+  },
+  {
+    to: "/accounting/customer-statement",
+    label: "كشف حساب عميل",
+    icon: Users,
+    group: "المحاسبة",
+    subgroup: "الذمم",
+  },
+  {
+    to: "/accounting/vat-return",
+    label: "إقرار ضريبة القيمة المضافة",
+    icon: Calculator,
+    group: "المحاسبة",
+    subgroup: "الضرائب",
+  },
+  {
+    to: "/accounting/tax-codes",
+    label: "أكواد الضرائب",
+    icon: Tag,
+    group: "المحاسبة",
+    subgroup: "الضرائب",
+  },
+  {
+    to: "/accounting/vat-report",
+    label: "تقرير ضريبة القيمة المضافة",
+    icon: BarChart,
+    group: "المحاسبة",
+    subgroup: "الضرائب",
+  },
+  {
+    to: "/accounting/accounts",
+    label: "دليل الحسابات",
+    icon: BookOpen,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/journal-entry",
+    label: "قيد يومية يدوي",
+    icon: FileText,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/recurring-journals",
+    label: "القيود المتكررة",
+    icon: RotateCcw,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/exchange-rates",
+    label: "أسعار الصرف",
+    icon: ArrowLeftRight,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/budgets",
+    label: "الموازنات",
+    icon: Target,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/budget-vs-actual",
+    label: "الموازنة مقابل الفعلي",
+    icon: BarChart,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/cost-centers",
+    label: "مراكز التكلفة",
+    icon: Building2,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/projects",
+    label: "المشاريع",
+    icon: Flag,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/bank-reconciliation",
+    label: "مطابقة البنك",
+    icon: Wallet,
+    group: "المحاسبة",
+    subgroup: "الأصول والبنك",
+  },
+  {
+    to: "/accounting/fixed-assets",
+    label: "الأصول الثابتة",
+    icon: Package,
+    group: "المحاسبة",
+    subgroup: "الأصول والبنك",
+  },
+  {
+    to: "/accounting/audit-log",
+    label: "سجل التدقيق",
+    icon: ClipboardList,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/period-locks",
+    label: "قفل الفترات",
+    icon: Lock,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
+  {
+    to: "/accounting/fx-revaluation",
+    label: "إعادة تقييم العملات",
+    icon: RotateCcw,
+    group: "المحاسبة",
+    subgroup: "الإعدادات",
+  },
 
-  { to: "/sales_reps", label: "المناديب والعمولات", icon: Users, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/activity_log", label: "سجل تحركات النظام", icon: Activity, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/scanner_settings", label: "إعدادات ماسح الباركود", icon: Barcode, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/barcode_labels", label: "إعدادات ملصقات الباركود", icon: Tags, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/ui_theme", label: "التخصيص والشكل", icon: Palette, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/home_shortcuts", label: "اختصارات الصفحة الرئيسية", icon: Move, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/share_settings", label: "إعدادات المشاركة", icon: Share2, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/settings_establishment", label: "بيانات المنشأة والتسويق", icon: Building2, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/system_timezone", label: "التوقيت الزمني", icon: Clock, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/settings_sales", label: "إعدادات البيع الافتراضية", icon: Settings, roles: ["storekeeper"], group: "الإعدادات" },
-  { to: "/settings", label: "الإعدادات العامة", icon: Settings, roles: ["storekeeper"], group: "الإعدادات" },
+  {
+    to: "/sales_reps",
+    label: "المناديب والعمولات",
+    icon: Users,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/activity_log",
+    label: "سجل تحركات النظام",
+    icon: Activity,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/scanner_settings",
+    label: "إعدادات ماسح الباركود",
+    icon: Barcode,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/barcode_labels",
+    label: "إعدادات ملصقات الباركود",
+    icon: Tags,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/ui_theme",
+    label: "التخصيص والشكل",
+    icon: Palette,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/home_shortcuts",
+    label: "اختصارات الصفحة الرئيسية",
+    icon: Move,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/share_settings",
+    label: "إعدادات المشاركة",
+    icon: Share2,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/settings_establishment",
+    label: "بيانات المنشأة والتسويق",
+    icon: Building2,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/system_timezone",
+    label: "التوقيت الزمني",
+    icon: Clock,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/settings_sales",
+    label: "إعدادات البيع الافتراضية",
+    icon: Settings,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
+  {
+    to: "/settings",
+    label: "الإعدادات العامة",
+    icon: Settings,
+    roles: ["storekeeper"],
+    group: "الإعدادات",
+  },
 
   { to: "/profile", label: "ملفي الشخصي", icon: User },
-  { to: "/backup", label: "النسخ الاحتياطي", icon: DatabaseBackup, roles: ["admin"], group: "إدارة النظام" },
+  {
+    to: "/backup",
+    label: "النسخ الاحتياطي",
+    icon: DatabaseBackup,
+    roles: ["admin"],
+    group: "إدارة النظام",
+  },
   { to: "/users", label: "المستخدمون", icon: Users, roles: ["admin"], group: "إدارة النظام" },
-  { to: "/cleanup", label: "حذف وتنظيف البيانات", icon: Trash2, roles: ["admin"], group: "إدارة النظام" },
+  {
+    to: "/cleanup",
+    label: "حذف وتنظيف البيانات",
+    icon: Trash2,
+    roles: ["admin"],
+    group: "إدارة النظام",
+  },
 ];
 const ADMIN_ONLY = ["/users", "/backup", "/cleanup"];
 
@@ -207,11 +510,18 @@ export function AppShellFn(props: AppShellProps) {
     return acc;
   }, {});
   const groupOrder = [
-    "الرئيسية", "المخزون", "المشتريات", "المبيعات", "التقارير", "الأدوات", "الإعدادات", "إدارة النظام",
+    "الرئيسية",
+    "المخزون",
+    "المشتريات",
+    "المبيعات",
+    "التقارير",
+    "الأدوات",
+    "الإعدادات",
+    "إدارة النظام",
   ];
   const sortedGroups = groupOrder.filter((g) => groups[g]);
 
-  const toggleSidebar = () => setSidebarCollapsed(c => !c);
+  const toggleSidebar = () => setSidebarCollapsed((c) => !c);
 
   return (
     <div dir="rtl" className="min-h-screen bg-background print:block">
@@ -269,7 +579,9 @@ export function AppShellFn(props: AppShellProps) {
                 {Object.entries(groups[g]).map(([sg, items]) => (
                   <div key={sg} className="mb-1">
                     {sg !== "عام" && (
-                      <h4 className="text-xs font-medium text-sidebar-foreground/50 px-3 mb-1">{sg}</h4>
+                      <h4 className="text-xs font-medium text-sidebar-foreground/50 px-3 mb-1">
+                        {sg}
+                      </h4>
                     )}
                     {items.map((n) => (
                       <Link
@@ -351,7 +663,11 @@ export function AppShellFn(props: AppShellProps) {
             aria-label={sidebarCollapsed ? "توسيع القائمة" : "طي القائمة"}
             title={sidebarCollapsed ? "توسيع القائمة" : "طي القائمة"}
           >
-            {sidebarCollapsed ? <ChevronRight className="size-5" /> : <ChevronLeft className="size-5" />}
+            {sidebarCollapsed ? (
+              <ChevronRight className="size-5" />
+            ) : (
+              <ChevronLeft className="size-5" />
+            )}
           </Button>
           <h1 className="flex-1 truncate text-xl md:text-2xl font-bold tracking-tight text-foreground">
             {title}
@@ -380,7 +696,9 @@ export function AppShellFn(props: AppShellProps) {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => { /* density toggle */ }}
+              onClick={() => {
+                /* density toggle */
+              }}
               className="rounded-lg"
               aria-label="كثافة الواجهة"
               title="كثافة الواجهة"
@@ -418,8 +736,13 @@ export function AppShellFn(props: AppShellProps) {
                     { key: "Tab", desc: "التنقل بين الحقول" },
                     { key: "Enter", desc: "تأكيد / إضافة للسلة" },
                   ].map((s, i) => (
-                    <div key={i} className="flex items-center justify-between p-2 bg-muted/50 rounded-lg">
-                      <kbd className="px-2 py-1 bg-card border rounded text-sm font-mono">{s.key}</kbd>
+                    <div
+                      key={i}
+                      className="flex items-center justify-between p-2 bg-muted/50 rounded-lg"
+                    >
+                      <kbd className="px-2 py-1 bg-card border rounded text-sm font-mono">
+                        {s.key}
+                      </kbd>
                       <span className="text-sm text-muted-foreground">{s.desc}</span>
                     </div>
                   ))}

@@ -1,9 +1,23 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Search, ShoppingCart, Plus, Minus, Trash2, Printer, CheckCircle2,
-  AlertTriangle, UserPlus, Contact, CreditCard, Wallet, RotateCcw,
-  Save, Barcode, X, Zap
+  Search,
+  ShoppingCart,
+  Plus,
+  Minus,
+  Trash2,
+  Printer,
+  CheckCircle2,
+  AlertTriangle,
+  UserPlus,
+  Contact,
+  CreditCard,
+  Wallet,
+  RotateCcw,
+  Save,
+  Barcode,
+  X,
+  Zap,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -16,7 +30,13 @@ import { enqueueRpc } from "@/lib/offline/rpc-queue";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -49,12 +69,19 @@ function QuickSalePage() {
   const [isPosting, setIsPosting] = useState(false);
   const [selectedWarehouse, setSelectedWarehouse] = useState<string>("");
 
-  useEffect(() => { setProducts(inventoryProducts); }, [inventoryProducts]);
+  useEffect(() => {
+    setProducts(inventoryProducts);
+  }, [inventoryProducts]);
 
   useEffect(() => {
-    supabase.from("warehouses").select("id,name").eq("is_active", true).then(({ data }) => {
-      if (data?.[0]) setSelectedWarehouse(data[0].id);
-    });
+    
+    supabase
+      .from("warehouses")
+      .select("id,name")
+      .eq("is_active", true)
+      .then(({ data }) => {
+        if (data?.[0]) setSelectedWarehouse(data[0].id);
+      });
   }, []);
 
   const totals = useMemo(() => {
@@ -67,30 +94,45 @@ function QuickSalePage() {
   const change = receivedAmount - totals.total;
 
   function addToCart(product: Product) {
-    const stock = product.warehouse_id === selectedWarehouse ? (product.attributes?.stock as number) || 0 : 0;
-    if (stock <= 0) { toast.error("غير متوفر"); return; }
-    const existing = cart.find(i => i.product.id === product.id && i.price === product.price);
+    const stock =
+      product.warehouse_id === selectedWarehouse ? (product.attributes?.stock ?? 0 as number) || 0 : 0;
+    if (stock <= 0) {
+      toast.error("غير متوفر");
+      return;
+    }
+    const existing = cart.find((i) => i.product.id === product.id && i.price === product.price);
     if (existing) {
-      if (existing.qty >= stock) { toast.error("كمية تتجاوز المخزون"); return; }
-      setCart(c => c.map(i => i.id === existing.id ? { ...i, qty: i.qty + 1 } : i));
+      if (existing.qty >= stock) {
+        toast.error("كمية تتجاوز المخزون");
+        return;
+      }
+      setCart((c) => c.map((i) => (i.id === existing.id ? { ...i, qty: i.qty + 1 } : i)));
     } else {
-      setCart(c => [...c, { id: crypto.randomUUID(), product, qty: 1, price: product.price }]);
+      setCart((c) => [...c, { id: crypto.randomUUID(), product, qty: 1, price: product.price }]);
     }
     toast.success(`${product.name} × 1`);
   }
 
   function updateQty(id: string, delta: number) {
-    setCart(c => c.map(item => {
-      if (item.id !== id) return item;
-      const newQty = Math.max(1, item.qty + delta);
-      const stock = item.product.warehouse_id === item.product.warehouse_id ? (item.product.attributes?.stock as number) || 0 : 0;
-      if (newQty > stock) { toast.error("يتجاوز المخزون"); return item; }
-      return { ...item, qty: newQty };
-    }));
+    setCart((c) =>
+      c.map((item) => {
+        if (item.id !== id) return item;
+        const newQty = Math.max(1, item.qty + delta);
+        const stock =
+          item.product.warehouse_id === item.product.warehouse_id
+            ? (item.product.attributes?.stock as number) || 0
+            : 0;
+        if (newQty > stock) {
+          toast.error("يتجاوز المخزون");
+          return item;
+        }
+        return { ...item, qty: newQty };
+      }),
+    );
   }
 
   function removeItem(id: string) {
-    setCart(c => c.filter(i => i.id !== id));
+    setCart((c) => c.filter((i) => i.id !== id));
   }
 
   function clearAll() {
@@ -101,10 +143,17 @@ function QuickSalePage() {
   }
 
   async function postSale() {
-    if (cart.length === 0) { toast.error("السلة فارغة"); return; }
-    if (!selectedWarehouse) { toast.error("اختر مستودع"); return; }
+    if (cart.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    if (!selectedWarehouse) {
+      toast.error("اختر مستودع");
+      return;
+    }
     if (paymentMethod !== "credit" && receivedAmount < totals.total) {
-      toast.error("المبلغ المستلم أقل من الإجمالي"); return;
+      toast.error("المبلغ المستلم أقل من الإجمالي");
+      return;
     }
 
     setIsPosting(true);
@@ -129,7 +178,11 @@ function QuickSalePage() {
       });
       if (invError) throw invError;
 
-      const { data: invoice } = await supabase.from("sales_invoices").select("id").eq("number", parseInt(invoiceNumber)).single();
+      const { data: invoice } = await supabase
+        .from("sales_invoices")
+        .select("id")
+        .eq("number", parseInt(invoiceNumber))
+        .single();
       if (!invoice) throw new Error("فشل إنشاء الفاتورة");
 
       const items = cart.map((item, idx) => ({
@@ -143,13 +196,16 @@ function QuickSalePage() {
       await supabase.from("sales_items").insert(items);
       await enqueueRpc("post_sale_offline", [invoice.id, crypto.randomUUID()]);
 
+      
       printQuickReceipt(invoice.id, invoiceNumber);
       toast.success(`تم البيع السريع #${invoiceNumber}`);
       setCart([]);
       setReceivedAmount(0);
     } catch (e: any) {
       toast.error(e.message);
-    } finally { setIsPosting(false); }
+    } finally {
+      setIsPosting(false);
+    }
   }
 
   function printQuickReceipt(invId: string, num: string) {
@@ -165,7 +221,7 @@ function QuickSalePage() {
         <div class="c b">فاتورة سريعة #${num}</div>
         <div class="c">${new Date().toLocaleString("ar-SA")}</div>
         <hr>
-        ${cart.map(i => `<div class="l">${i.product.name} x${i.qty}<span>${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
+        ${cart.map((i) => `<div class="l">${i.product.name} x${i.qty}<span>${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
         <hr>
         <div class="l">المجموع<span>${totals.subtotal.toFixed(2)}</span></div>
         <div class="l">ضريبة 15%<span>${totals.tax.toFixed(2)}</span></div>
@@ -180,6 +236,7 @@ function QuickSalePage() {
   }
 
   function handleBarcode(e: React.KeyboardEvent) {
+    
     if (e.key === "Enter") {
       const code = e.currentTarget.value.trim();
       if (!code) return;
@@ -200,7 +257,9 @@ function QuickSalePage() {
           </div>
           <div className="flex items-center gap-2">
             <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse} className="w-48">
-              <SelectTrigger><SelectValue placeholder="مستودع" /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue placeholder="مستودع" />
+              </SelectTrigger>
               <SelectContent>{/* populated by effect */}</SelectContent>
             </Select>
           </div>
@@ -215,17 +274,13 @@ function QuickSalePage() {
                 <Input
                   placeholder="بحث اسم/كود/باركود..."
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-10"
                 />
               </div>
               <div className="relative w-48">
                 <Barcode className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="مسح باركود..."
-                  onKeyDown={handleBarcode}
-                  className="pl-10"
-                />
+                <Input placeholder="مسح باركود..." onKeyDown={handleBarcode} className="pl-10" />
               </div>
             </div>
 
@@ -238,18 +293,44 @@ function QuickSalePage() {
                 </div>
               ) : (
                 <div className="space-y-2">
-                  {cart.map(item => (
-                    <div key={item.id} className="flex items-center gap-2 p-2 bg-card border rounded">
-                      <Button variant="ghost" size="icon" onClick={() => updateQty(item.id, -1)} className="h-8 w-8"><Minus className="h-4 w-4" /></Button>
+                  {cart.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-center gap-2 p-2 bg-card border rounded"
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateQty(item.id, -1)}
+                        className="h-8 w-8"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </Button>
                       <span className="w-10 text-center font-bold">{item.qty}</span>
-                      <Button variant="ghost" size="icon" onClick={() => updateQty(item.id, 1)} className="h-8 w-8"><Plus className="h-4 w-4" /></Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateQty(item.id, 1)}
+                        className="h-8 w-8"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium truncate">{item.product.name}</div>
-                        <div className="text-sm text-muted-foreground">{item.price.toFixed(2)} ر.ي</div>
+                        <div className="text-sm text-muted-foreground">
+                          {item.price.toFixed(2)} ر.ي
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold">{(item.price * item.qty).toFixed(2)}</div>
-                        <Button variant="ghost" size="icon" onClick={() => removeItem(item.id)} className="h-6 w-6 text-red-600"><X className="h-3 w-3" /></Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => removeItem(item.id)}
+                          className="h-6 w-6 text-red-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -262,9 +343,18 @@ function QuickSalePage() {
           <div className="md:w-1/3 flex flex-col min-w-0">
             <div className="p-3 border-b sticky top-0 bg-card/95 backdrop-blur z-10">
               <div className="space-y-2">
-                <div className="flex justify-between"><span>المجموع</span><span>{totals.subtotal.toFixed(2)}</span></div>
-                <div className="flex justify-between"><span>ضريبة 15%</span><span>{totals.tax.toFixed(2)}</span></div>
-                <div className="flex justify-between text-xl font-bold border-t pt-2"><span>الإجمالي</span><span>{totals.total.toFixed(2)}</span></div>
+                <div className="flex justify-between">
+                  <span>المجموع</span>
+                  <span>{totals.subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span>ضريبة 15%</span>
+                  <span>{totals.tax.toFixed(2)}</span>
+                </div>
+                <div className="flex justify-between text-xl font-bold border-t pt-2">
+                  <span>الإجمالي</span>
+                  <span>{totals.total.toFixed(2)}</span>
+                </div>
               </div>
             </div>
 
@@ -275,11 +365,14 @@ function QuickSalePage() {
                   { id: "cash", name: "نقدي", icon: Wallet, color: "bg-green-600" },
                   { id: "card", name: "بطاقة", icon: CreditCard, color: "bg-blue-600" },
                   { id: "credit", name: "آجل", icon: RotateCcw, color: "bg-orange-600" },
-                ].map(m => (
+                ].map((m) => (
                   <Button
                     key={m.id}
                     variant={paymentMethod === m.id ? "default" : "outline"}
-                    className={cn("h-14 flex flex-col items-center gap-1", paymentMethod === m.id && m.color)}
+                    className={cn(
+                      "h-14 flex flex-col items-center gap-1",
+                      paymentMethod === m.id && m.color,
+                    )}
                     onClick={() => setPaymentMethod(m.id as any)}
                   >
                     <m.icon className="h-6 w-6" />
@@ -295,12 +388,17 @@ function QuickSalePage() {
                     type="number"
                     step="0.1"
                     value={receivedAmount}
-                    onChange={e => setReceivedAmount(Number(e.target.value) || 0)}
+                    onChange={(e) => setReceivedAmount(Number(e.target.value) || 0)}
                     className="text-2xl text-center font-bold"
                     placeholder="0.00"
                     autoFocus
                   />
-                  <div className={cn("text-center text-lg font-bold", change >= 0 ? "text-green-600" : "text-red-600")}>
+                  <div
+                    className={cn(
+                      "text-center text-lg font-bold",
+                      change >= 0 ? "text-green-600" : "text-red-600",
+                    )}
+                  >
                     الباقي: {change.toFixed(2)}
                   </div>
                 </div>
@@ -309,13 +407,22 @@ function QuickSalePage() {
               <Button
                 className="w-full h-14 text-lg font-bold"
                 onClick={postSale}
-                disabled={isPosting || cart.length === 0 || (paymentMethod !== "credit" && receivedAmount < totals.total)}
+                disabled={
+                  isPosting ||
+                  cart.length === 0 ||
+                  (paymentMethod !== "credit" && receivedAmount < totals.total)
+                }
                 style={{ background: paymentMethod === "credit" ? "#ea580c" : "#22c55e" }}
               >
                 {isPosting ? "جاري..." : paymentMethod === "credit" ? "بيع آجل" : "إتمام البيع"}
               </Button>
 
-              <Button variant="outline" className="w-full" onClick={clearAll} disabled={cart.length === 0}>
+              <Button
+                variant="outline"
+                className="w-full"
+                onClick={clearAll}
+                disabled={cart.length === 0}
+              >
                 <Trash2 className="h-4 w-4 mr-1" /> مسح الكل
               </Button>
             </div>

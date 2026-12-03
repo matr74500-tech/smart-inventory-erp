@@ -55,9 +55,10 @@ export type PriceKey = (typeof PRICE_TIERS)[number]["key"];
 
 /** Computes the EAN-13 check digit for 12 digits and returns the full 13-digit code. */
 export function ean13(d12: string): string {
+  const digits = d12.padStart(12, "0");
   let s = 0;
-  for (let i = 0; i < 12; i++) s += Number(d12[i]) * (i % 2 === 1 ? 3 : 1);
-  return d12 + ((10 - (s % 10)) % 10);
+  for (let i = 0; i < 12; i++) s += Number(digits[i]) * (i % 2 === 1 ? 3 : 1);
+  return digits + ((10 - (s % 10)) % 10);
 }
 
 export function isValidEan13(code: string): boolean {

@@ -15,16 +15,22 @@ function VatReportPage() {
   const [inp, setInp] = useState(0);
   async function load() {
     const { data } = await supabase.from("v_trial_balance").select("*");
-    setOut((data ?? []).find((r:any)=>r.code==="2400")?.total_credit ?? 0);
-    setInp((data ?? []).find((r:any)=>r.code==="1400")?.total_debit ?? 0);
+    setOut((data ?? []).find((r: any) => r.code === "2400")?.total_credit ?? 0);
+    setInp((data ?? []).find((r: any) => r.code === "1400")?.total_debit ?? 0);
   }
   return (
     <AppShell>
       <div className="p-4 space-y-4">
         <h1 className="text-xl font-bold">تقرير الإقرار الضريبي</h1>
         <div className="flex gap-2">
-          <div><Label>من</Label><Input type="date" value={from} onChange={e=>setFrom(e.target.value)} /></div>
-          <div><Label>إلى</Label><Input type="date" value={to} onChange={e=>setTo(e.target.value)} /></div>
+          <div>
+            <Label>من</Label>
+            <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+          </div>
+          <div>
+            <Label>إلى</Label>
+            <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+          </div>
           <Button onClick={load}>عرض</Button>
         </div>
         <div>ضريبة المخرجات: {out}</div>

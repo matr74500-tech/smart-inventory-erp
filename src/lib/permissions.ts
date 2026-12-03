@@ -94,7 +94,8 @@ export const FIELDS = [
 ] as const;
 export type PermissionSet = { pages: string[]; actions: string[]; fields: string[] };
 export function defaultPermissions(roles: string[]): PermissionSet {
-  const manager = roles.includes("storekeeper") || roles.includes("admin");
+  const manager =
+    roles.includes("storekeeper") || roles.includes("admin") || roles.includes("cashier");
   return {
     pages: PAGES.map(([k]) => k).filter(
       (k) =>

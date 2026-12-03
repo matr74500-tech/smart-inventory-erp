@@ -1,10 +1,34 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  Search, ShoppingCart, Plus, Minus, Trash2, Printer, CheckCircle2,
-  AlertTriangle, UserPlus, Contact, CreditCard, Wallet, RotateCcw,
-  Save, FileText, Mail, Copy, Eye, Download, ChevronLeft, ChevronRight,
-  Loader2, Calendar, Truck, User, DollarSign, Tag, Package
+  Search,
+  ShoppingCart,
+  Plus,
+  Minus,
+  Trash2,
+  Printer,
+  CheckCircle2,
+  AlertTriangle,
+  UserPlus,
+  Contact,
+  CreditCard,
+  Wallet,
+  RotateCcw,
+  Save,
+  FileText,
+  Mail,
+  Copy,
+  Eye,
+  Download,
+  ChevronLeft,
+  ChevronRight,
+  Loader2,
+  Calendar,
+  Truck,
+  User,
+  DollarSign,
+  Tag,
+  Package,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -17,14 +41,36 @@ import { enqueueRpc } from "@/lib/offline/rpc-queue";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableFooter } from "@/components/ui/table";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableFooter,
+} from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/sales/invoice")({
@@ -55,11 +101,20 @@ type CartItem = {
 type Customer = Tables<"customers">;
 type SalesRep = Tables<"sales_representatives">;
 type Warehouse = Tables<"warehouses">;
-type TaxCode = { id: string; code: string; name_ar: string; rate: number; account_id: string | null };
+type TaxCode = {
+  id: string;
+  code: string;
+  name_ar: string;
+  rate: number;
+  account_id: string | null;
+};
 
 const PRICE_TIER_LABELS: Record<PriceKey, string> = {
-  retail: "تجزئة", wholesale: "جملة", half: "نصف جملة",
-  bulk: "كمية", special: "خاص",
+  retail: "تجزئة",
+  wholesale: "جملة",
+  half: "نصف جملة",
+  bulk: "كمية",
+  special: "خاص",
 };
 
 function SalesInvoicePage() {
@@ -90,7 +145,9 @@ function SalesInvoicePage() {
   const [invoiceId, setInvoiceId] = useState<string | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState<string>("");
 
-  useEffect(() => { setProducts(inventoryProducts); }, [inventoryProducts]);
+  useEffect(() => {
+    setProducts(inventoryProducts);
+  }, [inventoryProducts]);
 
   useEffect(() => {
     Promise.all([
@@ -110,11 +167,12 @@ function SalesInvoicePage() {
   const filteredProducts = useMemo(() => {
     if (!searchQuery.trim()) return products;
     const q = searchQuery.trim().toLowerCase();
-    return products.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.code?.toLowerCase().includes(q) ||
-      p.barcode?.includes(q) ||
-      p.custom_barcode?.includes(q)
+    return products.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.code?.toLowerCase().includes(q) ||
+        p.barcode?.includes(q) ||
+        p.custom_barcode?.includes(q),
     );
   }, [products, searchQuery]);
 
@@ -128,27 +186,47 @@ function SalesInvoicePage() {
   }, [cart]);
 
   async function addToCart(product: Product) {
-    const stock = product.warehouse_id === selectedWarehouse ? (product.attributes?.stock as number) || 0 : 0;
-    if (stock <= 0) { toast.error("غير متوفر في المخزن المحدد"); return; }
-    const existing = cart.find(i => i.product.id === product.id && i.price === product.price);
+    const stock =
+      product.warehouse_id === selectedWarehouse ? (product.attributes?.stock as number) || 0 : 0;
+    if (stock <= 0) {
+      toast.error("غير متوفر في المخزن المحدد");
+      return;
+    }
+    const existing = cart.find((i) => i.product.id === product.id && i.price === product.price);
     if (existing) {
-      if (existing.qty >= stock) { toast.error("الكمية تتجاوز المخزون"); return; }
-      setCart(c => c.map(i => i.id === existing.id ? { ...i, qty: i.qty + 1, lineTaxYER: Math.round((i.price * (i.qty + 1)) * 0.15 * 100) / 100 } : i));
+      if (existing.qty >= stock) {
+        toast.error("الكمية تتجاوز المخزون");
+        return;
+      }
+      setCart((c) =>
+        c.map((i) =>
+          i.id === existing.id
+            ? {
+                ...i,
+                qty: i.qty + 1,
+                lineTaxYER: Math.round(i.price * (i.qty + 1) * 0.15 * 100) / 100,
+              }
+            : i,
+        ),
+      );
     } else {
-      setCart(c => [...c, {
-        id: crypto.randomUUID(),
-        product,
-        qty: 1,
-        price: product.price,
-        tier: "retail",
-        warehouseId: selectedWarehouse,
-        unitName: product.unit,
-        bonusQty: 0,
-        lineDiscountPct: 0,
-        lineDiscountYER: 0,
-        lineTaxYER: Math.round(product.price * 0.15 * 100) / 100,
-        note: "",
-      }]);
+      setCart((c) => [
+        ...c,
+        {
+          id: crypto.randomUUID(),
+          product,
+          qty: 1,
+          price: product.price,
+          tier: "retail",
+          warehouseId: selectedWarehouse,
+          unitName: product.unit,
+          bonusQty: 0,
+          lineDiscountPct: 0,
+          lineDiscountYER: 0,
+          lineTaxYER: Math.round(product.price * 0.15 * 100) / 100,
+          note: "",
+        },
+      ]);
     }
     setShowProductSearch(false);
     setSearchQuery("");
@@ -156,23 +234,26 @@ function SalesInvoicePage() {
   }
 
   function updateLine(id: string, patch: Partial<CartItem>) {
-    setCart(c => c.map(i => i.id === id ? { ...i, ...patch } : i));
+    setCart((c) => c.map((i) => (i.id === id ? { ...i, ...patch } : i)));
   }
 
   function recalcLine(line: CartItem) {
     const lineTotal = line.price * line.qty;
-    const discountYER = Math.round(lineTotal * line.lineDiscountPct / 100 * 100) / 100;
+    const discountYER = Math.round(((lineTotal * line.lineDiscountPct) / 100) * 100) / 100;
     const taxable = lineTotal - discountYER;
     const taxYER = Math.round(taxable * 0.15 * 100) / 100;
     updateLine(line.id, { lineDiscountYER: discountYER, lineTaxYER: taxYER });
   }
 
   function removeLine(id: string) {
-    setCart(c => c.filter(i => i.id !== id));
+    setCart((c) => c.filter((i) => i.id !== id));
   }
 
   async function saveDraft() {
-    if (cart.length === 0) { toast.error("أضف أصنافاً أولاً"); return; }
+    if (cart.length === 0) {
+      toast.error("أضف أصنافاً أولاً");
+      return;
+    }
     setIsSaving(true);
     try {
       const payload = buildPayload("draft");
@@ -180,7 +261,11 @@ function SalesInvoicePage() {
         await supabase.from("sales_invoices").update(payload).eq("id", invoiceId);
         await supabase.from("sales_items").delete().eq("invoice_id", invoiceId);
       } else {
-        const { data: inv } = await supabase.from("sales_invoices").insert(payload).select().single();
+        const { data: inv } = await supabase
+          .from("sales_invoices")
+          .insert(payload)
+          .select()
+          .single();
         if (!inv) throw new Error("فشل الحفظ");
         setInvoiceId(inv.id);
         setInvoiceNumber(inv.number?.toString() || "");
@@ -197,12 +282,20 @@ function SalesInvoicePage() {
       toast.success("حُفظ كمسودة");
     } catch (e: any) {
       toast.error(e.message);
-    } finally { setIsSaving(false); }
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   async function postAndPrint() {
-    if (cart.length === 0) { toast.error("السلة فارغة"); return; }
-    if (!selectedWarehouse) { toast.error("اختر مستودع"); return; }
+    if (cart.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    if (!selectedWarehouse) {
+      toast.error("اختر مستودع");
+      return;
+    }
     if (!selectedCustomer && paymentTerms !== "cash") {
       if (!confirm("لا يوجد عميل. المتابعة كبيع نقدي؟")) return;
     }
@@ -216,7 +309,11 @@ function SalesInvoicePage() {
         await supabase.from("sales_invoices").update(payload).eq("id", invId);
         await supabase.from("sales_items").delete().eq("invoice_id", invId);
       } else {
-        const { data: inv } = await supabase.from("sales_invoices").insert(payload).select().single();
+        const { data: inv } = await supabase
+          .from("sales_invoices")
+          .insert(payload)
+          .select()
+          .single();
         if (!inv) throw new Error("فشل الإنشاء");
         invId = inv.id;
         invNum = inv.number?.toString() || "";
@@ -240,7 +337,9 @@ function SalesInvoicePage() {
       resetForm();
     } catch (e: any) {
       toast.error(e.message);
-    } finally { setIsPosting(false); }
+    } finally {
+      setIsPosting(false);
+    }
   }
 
   function buildPayload(st: "draft" | "posted") {
@@ -289,8 +388,8 @@ function SalesInvoicePage() {
         </div>
         <div class="info">
           <div><b>العميل:</b> ${selectedCustomer?.name || "نقدي"}</div>
-          <div><b>المندوب:</b> ${reps.find(r => r.id === selectedRep)?.name || "-"}</div>
-          <div><b>المستودع:</b> ${warehouses.find(w => w.id === selectedWarehouse)?.name || "-"}</div>
+          <div><b>المندوب:</b> ${reps.find((r) => r.id === selectedRep)?.name || "-"}</div>
+          <div><b>المستودع:</b> ${warehouses.find((w) => w.id === selectedWarehouse)?.name || "-"}</div>
           <div><b>التاريخ:</b> ${invoiceDate}</div>
           <div><b>الاستحقاق:</b> ${dueDate || "-"}</div>
           <div><b>الشروط:</b> ${paymentTerms === "cash" ? "نقدي" : paymentTerms === "credit" ? "آجل" : "شبكة"}</div>
@@ -299,10 +398,12 @@ function SalesInvoicePage() {
         <table>
           <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>خصم%</th><th>خصم</th><th>ضريبة</th><th>الإجمالي</th></tr></thead>
           <tbody>
-            ${cart.map((item, idx) => `
+            ${cart
+              .map(
+                (item, idx) => `
               <tr>
                 <td>${idx + 1}</td>
-                <td>${item.product.name}${item.note ? '<br><small>' + item.note + '</small>' : ''}</td>
+                <td>${item.product.name}${item.note ? "<br><small>" + item.note + "</small>" : ""}</td>
                 <td>${item.unitName}</td>
                 <td>${item.qty}</td>
                 <td>${item.price.toFixed(2)}</td>
@@ -311,7 +412,9 @@ function SalesInvoicePage() {
                 <td>${item.lineTaxYER.toFixed(2)}</td>
                 <td>${(item.price * item.qty - item.lineDiscountYER + item.lineTaxYER).toFixed(2)}</td>
               </tr>
-            `).join("")}
+            `,
+              )
+              .join("")}
           </tbody>
         </table>
         <table class="totals">
@@ -344,7 +447,10 @@ function SalesInvoicePage() {
   }
 
   function duplicateInvoice() {
-    if (!invoiceId) { toast.error("لا توجد فاتورة للنسخ"); return; }
+    if (!invoiceId) {
+      toast.error("لا توجد فاتورة للنسخ");
+      return;
+    }
     // Keep cart, customer, etc. but reset invoiceId/number to create new
     setInvoiceId(null);
     setInvoiceNumber("");
@@ -360,14 +466,33 @@ function SalesInvoicePage() {
           <div className="flex items-center gap-3">
             <h1 className="font-bold text-xl">فاتورة مبيعات</h1>
             {invoiceNumber && <Badge variant="secondary">#${invoiceNumber}</Badge>}
-            {status === "posted" ? <Badge className="bg-green-100 text-green-700">مرحلة</Badge> : <Badge className="bg-yellow-100 text-yellow-700">مسودة</Badge>}
+            {status === "posted" ? (
+              <Badge className="bg-green-100 text-green-700">مرحلة</Badge>
+            ) : (
+              <Badge className="bg-yellow-100 text-yellow-700">مسودة</Badge>
+            )}
           </div>
           <div className="flex-1" />
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={saveDraft} disabled={isSaving}><Save className="h-4 w-4 mr-1" /> حفظ مسودة</Button>
-            <Button variant="outline" size="sm" onClick={duplicateInvoice} disabled={!invoiceId}><Copy className="h-4 w-4 mr-1" /> نسخة</Button>
-            <Button variant="outline" size="sm" onClick={() => printInvoice(invoiceId!, invoiceNumber!)} disabled={!invoiceId}><Printer className="h-4 w-4 mr-1" /> طباعة</Button>
-            <Button className="bg-primary text-primary-foreground" onClick={postAndPrint} disabled={isPosting || cart.length === 0}>
+            <Button variant="outline" size="sm" onClick={saveDraft} disabled={isSaving}>
+              <Save className="h-4 w-4 mr-1" /> حفظ مسودة
+            </Button>
+            <Button variant="outline" size="sm" onClick={duplicateInvoice} disabled={!invoiceId}>
+              <Copy className="h-4 w-4 mr-1" /> نسخة
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => printInvoice(invoiceId!, invoiceNumber!)}
+              disabled={!invoiceId}
+            >
+              <Printer className="h-4 w-4 mr-1" /> طباعة
+            </Button>
+            <Button
+              className="bg-primary text-primary-foreground"
+              onClick={postAndPrint}
+              disabled={isPosting || cart.length === 0}
+            >
               <CheckCircle2 className="h-4 w-4 mr-1" /> ترحيل وطباعة
             </Button>
           </div>
@@ -380,51 +505,96 @@ function SalesInvoicePage() {
             <div className="lg:col-span-2 space-y-4">
               {/* Header Fields */}
               <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-lg">بيانات الفاتورة</CardTitle></CardHeader>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-lg">بيانات الفاتورة</CardTitle>
+                </CardHeader>
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                     <div>
                       <Label>العميل</Label>
                       <div className="flex gap-2">
-                        <Select value={selectedCustomer?.id || ""} onValueChange={v => setSelectedCustomer(customers.find(c => c.id === v) || null)}>
-                          <SelectTrigger className="w-full"><SelectValue placeholder="اختر عميل (فوري)" /></SelectTrigger>
+                        <Select
+                          value={selectedCustomer?.id || ""}
+                          onValueChange={(v) =>
+                            setSelectedCustomer(customers.find((c) => c.id === v) || null)
+                          }
+                        >
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="اختر عميل (فوري)" />
+                          </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="">نقدي (بدون عميل)</SelectItem>
-                            {customers.map(c => <SelectItem key={c.id} value={c.id}>{c.name} - ${c.balance_yer?.toFixed(2) || "0"}</SelectItem>)}
+                            {customers.map((c) => (
+                              <SelectItem key={c.id} value={c.id}>
+                                {c.name} - ${c.balance_yer?.toFixed(2) || "0"}
+                              </SelectItem>
+                            ))}
                           </SelectContent>
                         </Select>
-                        <Button variant="outline" size="icon" onClick={() => { /* new customer */ }}><UserPlus className="h-4 w-4" /></Button>
+                        <Button
+                          variant="outline"
+                          size="icon"
+                          onClick={() => {
+                            /* new customer */
+                          }}
+                        >
+                          <UserPlus className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
                     <div>
                       <Label>المندوب</Label>
                       <Select value={selectedRep} onValueChange={setSelectedRep}>
-                        <SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger>
+                        <SelectTrigger>
+                          <SelectValue placeholder="اختر" />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="">—</SelectItem>
-                          {reps.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
+                          {reps.map((r) => (
+                            <SelectItem key={r.id} value={r.id}>
+                              {r.name}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
                     <div>
                       <Label>المستودع</Label>
                       <Select value={selectedWarehouse} onValueChange={setSelectedWarehouse}>
-                        <SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger>
-                        <SelectContent>{warehouses.map(w => <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>)}</SelectContent>
+                        <SelectTrigger>
+                          <SelectValue placeholder="اختر" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {warehouses.map((w) => (
+                            <SelectItem key={w.id} value={w.id}>
+                              {w.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
                       </Select>
                     </div>
                     <div>
                       <Label>تاريخ الفاتورة</Label>
-                      <Input type="date" value={invoiceDate} onChange={e => setInvoiceDate(e.target.value)} />
+                      <Input
+                        type="date"
+                        value={invoiceDate}
+                        onChange={(e) => setInvoiceDate(e.target.value)}
+                      />
                     </div>
                     <div className="md:col-span-2">
                       <Label>تاريخ الاستحقاق</Label>
-                      <Input type="date" value={dueDate} onChange={e => setDueDate(e.target.value)} />
+                      <Input
+                        type="date"
+                        value={dueDate}
+                        onChange={(e) => setDueDate(e.target.value)}
+                      />
                     </div>
                     <div>
                       <Label>شروط الدفع</Label>
                       <Select value={paymentTerms} onValueChange={setPaymentTerms}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
                         <SelectContent>
                           <SelectItem value="cash">نقدي</SelectItem>
                           <SelectItem value="credit">آجل</SelectItem>
@@ -436,21 +606,42 @@ function SalesInvoicePage() {
                     <div>
                       <Label>العملة</Label>
                       <Select value={currency} onValueChange={setCurrency}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent><SelectItem value="YER">YER</SelectItem><SelectItem value="USD">USD</SelectItem><SelectItem value="SAR">SAR</SelectItem></SelectContent>
+                        <SelectTrigger>
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="YER">YER</SelectItem>
+                          <SelectItem value="USD">USD</SelectItem>
+                          <SelectItem value="SAR">SAR</SelectItem>
+                        </SelectContent>
                       </Select>
                     </div>
                     <div>
                       <Label>سعر الصرف</Label>
-                      <Input type="number" step="0.0001" value={exchangeRate} onChange={e => setExchangeRate(Number(e.target.value) || 1)} />
+                      <Input
+                        type="number"
+                        step="0.0001"
+                        value={exchangeRate}
+                        onChange={(e) => setExchangeRate(Number(e.target.value) || 1)}
+                      />
                     </div>
                     <div className="md:col-span-2">
                       <Label>رقم المرجع</Label>
-                      <Input value={referenceNo} onChange={e => setReferenceNo(e.target.value)} placeholder="PO رقم، عقد..." />
+                      <Input
+                        value={referenceNo}
+                        onChange={(e) => setReferenceNo(e.target.value)}
+                        placeholder="PO رقم، عقد..."
+                      />
                     </div>
                     <div className="md:col-span-4">
                       <Label>ملاحظات</Label>
-                      <textarea value={notes} onChange={e => setNotes(e.target.value)} rows={2} className="w-full border rounded p-2" placeholder="ملاحظات داخلية..." />
+                      <textarea
+                        value={notes}
+                        onChange={(e) => setNotes(e.target.value)}
+                        rows={2}
+                        className="w-full border rounded p-2"
+                        placeholder="ملاحظات داخلية..."
+                      />
                     </div>
                   </div>
                 </CardContent>
@@ -461,8 +652,18 @@ function SalesInvoicePage() {
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-lg">بنود الفاتورة</CardTitle>
                   <div className="flex gap-2">
-                    <Input placeholder="بحث صنف لإضافته..." value={searchQuery} onChange={e => { setSearchQuery(e.target.value); setShowProductSearch(true); }} className="w-64" />
-                    <Button variant="outline" onClick={() => setShowProductSearch(true)}><Plus className="h-4 w-4 mr-1" /> إضافة صنف</Button>
+                    <Input
+                      placeholder="بحث صنف لإضافته..."
+                      value={searchQuery}
+                      onChange={(e) => {
+                        setSearchQuery(e.target.value);
+                        setShowProductSearch(true);
+                      }}
+                      className="w-64"
+                    />
+                    <Button variant="outline" onClick={() => setShowProductSearch(true)}>
+                      <Plus className="h-4 w-4 mr-1" /> إضافة صنف
+                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -485,7 +686,10 @@ function SalesInvoicePage() {
                       <TableBody>
                         {cart.length === 0 ? (
                           <TableRow>
-                            <TableCell colSpan={10} className="text-center py-8 text-muted-foreground">
+                            <TableCell
+                              colSpan={10}
+                              className="text-center py-8 text-muted-foreground"
+                            >
                               لا توجد بنود. اضغط "إضافة صنف" أو ابحث أعلاه.
                             </TableCell>
                           </TableRow>
@@ -495,25 +699,75 @@ function SalesInvoicePage() {
                               <TableCell className="font-medium">{idx + 1}</TableCell>
                               <TableCell>
                                 <div className="font-medium">{item.product.name}</div>
-                                {item.note && <div className="text-xs text-muted-foreground">{item.note}</div>}
+                                {item.note && (
+                                  <div className="text-xs text-muted-foreground">{item.note}</div>
+                                )}
                               </TableCell>
                               <TableCell>{item.unitName}</TableCell>
                               <TableCell>
-                                <Input type="number" min="1" step="1" value={item.qty} onChange={e => { const n = Number(e.target.value) || 1; updateLine(item.id, { qty: n }); recalcLine({ ...item, qty: n }); }} className="w-full text-center" />
+                                <Input
+                                  type="number"
+                                  min="1"
+                                  step="1"
+                                  value={item.qty}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 1;
+                                    updateLine(item.id, { qty: n });
+                                    recalcLine({ ...item, qty: n });
+                                  }}
+                                  className="w-full text-center"
+                                />
                               </TableCell>
                               <TableCell>
-                                <Input type="number" step="0.01" value={item.price} onChange={e => { const n = Number(e.target.value) || 0; updateLine(item.id, { price: n }); recalcLine({ ...item, price: n }); }} className="w-full text-center" />
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  value={item.price}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 0;
+                                    updateLine(item.id, { price: n });
+                                    recalcLine({ ...item, price: n });
+                                  }}
+                                  className="w-full text-center"
+                                />
                               </TableCell>
                               <TableCell>
-                                <Input type="number" min="0" max="100" step="0.1" value={item.lineDiscountPct} onChange={e => { const n = Number(e.target.value) || 0; updateLine(item.id, { lineDiscountPct: n }); recalcLine({ ...item, lineDiscountPct: n }); }} className="w-full text-center" />
+                                <Input
+                                  type="number"
+                                  min="0"
+                                  max="100"
+                                  step="0.1"
+                                  value={item.lineDiscountPct}
+                                  onChange={(e) => {
+                                    const n = Number(e.target.value) || 0;
+                                    updateLine(item.id, { lineDiscountPct: n });
+                                    recalcLine({ ...item, lineDiscountPct: n });
+                                  }}
+                                  className="w-full text-center"
+                                />
                               </TableCell>
-                              <TableCell className="font-medium">{item.lineDiscountYER.toFixed(2)}</TableCell>
-                              <TableCell className="font-medium">{item.lineTaxYER.toFixed(2)}</TableCell>
+                              <TableCell className="font-medium">
+                                {item.lineDiscountYER.toFixed(2)}
+                              </TableCell>
+                              <TableCell className="font-medium">
+                                {item.lineTaxYER.toFixed(2)}
+                              </TableCell>
                               <TableCell className="font-bold text-primary">
-                                {(item.price * item.qty - item.lineDiscountYER + item.lineTaxYER).toFixed(2)}
+                                {(
+                                  item.price * item.qty -
+                                  item.lineDiscountYER +
+                                  item.lineTaxYER
+                                ).toFixed(2)}
                               </TableCell>
                               <TableCell>
-                                <Button variant="ghost" size="icon" onClick={() => removeLine(item.id)} className="text-red-600"><Trash2 className="h-4 w-4" /></Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => removeLine(item.id)}
+                                  className="text-red-600"
+                                >
+                                  <Trash2 className="h-4 w-4" />
+                                </Button>
                               </TableCell>
                             </TableRow>
                           ))
@@ -521,12 +775,18 @@ function SalesInvoicePage() {
                       </TableBody>
                       <TableFooter>
                         <TableRow>
-                          <TableCell colSpan={4} className="font-bold text-right">المجاميع</TableCell>
+                          <TableCell colSpan={4} className="font-bold text-right">
+                            المجاميع
+                          </TableCell>
                           <TableCell className="font-bold">{totals.subtotal.toFixed(2)}</TableCell>
                           <TableCell></TableCell>
-                          <TableCell className="font-bold text-green-600">-{totals.discount.toFixed(2)}</TableCell>
+                          <TableCell className="font-bold text-green-600">
+                            -{totals.discount.toFixed(2)}
+                          </TableCell>
                           <TableCell className="font-bold">{totals.tax.toFixed(2)}</TableCell>
-                          <TableCell className="font-bold text-xl text-primary">{totals.total.toFixed(2)}</TableCell>
+                          <TableCell className="font-bold text-xl text-primary">
+                            {totals.total.toFixed(2)}
+                          </TableCell>
                           <TableCell></TableCell>
                         </TableRow>
                       </TableFooter>
@@ -539,18 +799,36 @@ function SalesInvoicePage() {
             {/* Right: Totals Panel + Quick Actions */}
             <div className="space-y-4">
               <Card className="sticky top-20">
-                <CardHeader><CardTitle className="text-lg">الإجماليات</CardTitle></CardHeader>
+                <CardHeader>
+                  <CardTitle className="text-lg">الإجماليات</CardTitle>
+                </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="flex justify-between text-sm"><span>المجموع</span><span>{totals.subtotal.toFixed(2)}</span></div>
-                  {totals.discount > 0 && <div className="flex justify-between text-sm text-green-600"><span>الخصم</span><span>-{totals.discount.toFixed(2)}</span></div>}
-                  <div className="flex justify-between text-sm"><span>ضريبة (15%)</span><span>{totals.tax.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-sm">
+                    <span>المجموع</span>
+                    <span>{totals.subtotal.toFixed(2)}</span>
+                  </div>
+                  {totals.discount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>الخصم</span>
+                      <span>-{totals.discount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm">
+                    <span>ضريبة (15%)</span>
+                    <span>{totals.tax.toFixed(2)}</span>
+                  </div>
                   <Separator />
-                  <div className="flex justify-between text-xl font-bold"><span>الإجمالي</span><span>{totals.total.toFixed(2)} ر.ي</span></div>
+                  <div className="flex justify-between text-xl font-bold">
+                    <span>الإجمالي</span>
+                    <span>{totals.total.toFixed(2)} ر.ي</span>
+                  </div>
                   <Separator />
                   <div className="space-y-2">
                     <Label>المدفوع</Label>
                     <Select value={paymentTerms} onValueChange={setPaymentTerms}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
                       <SelectContent>
                         <SelectItem value="cash">نقدي (كامل)</SelectItem>
                         <SelectItem value="partial">جزئي</SelectItem>
@@ -559,8 +837,14 @@ function SalesInvoicePage() {
                     </Select>
                     <div className="flex justify-between font-bold">
                       <span>المتبقي</span>
-                      <span className={paymentTerms === "credit" ? "text-red-600" : "text-green-600"}>
-                        {paymentTerms === "cash" ? "0.00" : paymentTerms === "partial" ? (totals.total / 2).toFixed(2) : totals.total.toFixed(2)}
+                      <span
+                        className={paymentTerms === "credit" ? "text-red-600" : "text-green-600"}
+                      >
+                        {paymentTerms === "cash"
+                          ? "0.00"
+                          : paymentTerms === "partial"
+                            ? (totals.total / 2).toFixed(2)
+                            : totals.total.toFixed(2)}
                       </span>
                     </div>
                   </div>
@@ -568,15 +852,63 @@ function SalesInvoicePage() {
               </Card>
 
               <Card>
-                <CardHeader><CardTitle className="text-lg">إجراءات سريعة</CardTitle></CardHeader>
+                <CardHeader>
+                  <CardTitle className="text-lg">إجراءات سريعة</CardTitle>
+                </CardHeader>
                 <CardContent className="space-y-2 grid grid-cols-2 gap-2">
-                  <Button variant="outline" onClick={saveDraft} disabled={isSaving} className="col-span-2"><Save className="h-4 w-4 mr-1" /> حفظ مسودة</Button>
-                  <Button onClick={postAndPrint} disabled={isPosting || cart.length === 0} className="col-span-2 bg-primary text-primary-foreground"><CheckCircle2 className="h-4 w-4 mr-1" /> ترحيل وطباعة</Button>
-                  <Button variant="outline" onClick={duplicateInvoice} disabled={!invoiceId}><Copy className="h-4 w-4 mr-1" /> نسخة</Button>
-                  <Button variant="outline" onClick={() => printInvoice(invoiceId!, invoiceNumber!)} disabled={!invoiceId}><Printer className="h-4 w-4 mr-1" /> طباعة</Button>
-                  <Button variant="outline" onClick={() => { /* email */ }}><Mail className="h-4 w-4 mr-1" /> إيميل</Button>
-                  <Button variant="outline" onClick={() => { /* pdf */ }}><Download className="h-4 w-4 mr-1" /> PDF</Button>
-                  <Button variant="ghost" className="col-span-2 text-red-600" onClick={() => { if (cart.length && confirm("مسح الكل؟")) { setCart([]); setSelectedCustomer(null); } }}><Trash2 className="h-4 w-4 mr-1" /> مسح الفاتورة</Button>
+                  <Button
+                    variant="outline"
+                    onClick={saveDraft}
+                    disabled={isSaving}
+                    className="col-span-2"
+                  >
+                    <Save className="h-4 w-4 mr-1" /> حفظ مسودة
+                  </Button>
+                  <Button
+                    onClick={postAndPrint}
+                    disabled={isPosting || cart.length === 0}
+                    className="col-span-2 bg-primary text-primary-foreground"
+                  >
+                    <CheckCircle2 className="h-4 w-4 mr-1" /> ترحيل وطباعة
+                  </Button>
+                  <Button variant="outline" onClick={duplicateInvoice} disabled={!invoiceId}>
+                    <Copy className="h-4 w-4 mr-1" /> نسخة
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => printInvoice(invoiceId!, invoiceNumber!)}
+                    disabled={!invoiceId}
+                  >
+                    <Printer className="h-4 w-4 mr-1" /> طباعة
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      /* email */
+                    }}
+                  >
+                    <Mail className="h-4 w-4 mr-1" /> إيميل
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      /* pdf */
+                    }}
+                  >
+                    <Download className="h-4 w-4 mr-1" /> PDF
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="col-span-2 text-red-600"
+                    onClick={() => {
+                      if (cart.length && confirm("مسح الكل؟")) {
+                        setCart([]);
+                        setSelectedCustomer(null);
+                      }
+                    }}
+                  >
+                    <Trash2 className="h-4 w-4 mr-1" /> مسح الفاتورة
+                  </Button>
                 </CardContent>
               </Card>
             </div>
@@ -592,9 +924,14 @@ function SalesInvoicePage() {
             <DialogDescription>اكتب للبحث أو امسح باركود</DialogDescription>
           </DialogHeader>
           <div className="space-y-3 p-4">
-            <Input placeholder="بحث..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} autoFocus />
+            <Input
+              placeholder="بحث..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              autoFocus
+            />
             <div className="max-h-96 overflow-y-auto">
-              {filteredProducts.slice(0, 100).map(p => (
+              {filteredProducts.slice(0, 100).map((p) => (
                 <Button
                   key={p.id}
                   variant="outline"
@@ -603,7 +940,10 @@ function SalesInvoicePage() {
                 >
                   <div className="flex-1 text-start">
                     <div className="font-medium">{p.name}</div>
-                    <div className="text-xs text-muted-foreground">{p.code} • ${p.price.toFixed(2)} • مخزن: {(p.attributes?.stock as number) || 0}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {p.code} • ${p.price.toFixed(2)} • مخزن:{" "}
+                      {(p.attributes?.stock as number) || 0}
+                    </div>
                   </div>
                   <Badge variant="secondary">{PRICE_TIER_LABELS.retail}</Badge>
                 </Button>

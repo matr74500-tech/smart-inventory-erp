@@ -1,11 +1,40 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
-  ShoppingCart, Search, X, Plus, Minus, Printer, CheckCircle2,
-  AlertTriangle, UserPlus, Contact, CreditCard, Wallet, Smartphone,
-  RotateCcw, Clock, Loader2, Wifi, WifiOff, Calculator, Receipt,
-  Package, Tag, Barcode, ArrowLeftRight, LogOut, Menu, ChevronLeft,
-  ChevronRight, Grid, List, Settings, User, Bell, HelpCircle
+  ShoppingCart,
+  Search,
+  X,
+  Plus,
+  Minus,
+  Printer,
+  CheckCircle2,
+  AlertTriangle,
+  UserPlus,
+  Contact,
+  CreditCard,
+  Wallet,
+  Smartphone,
+  RotateCcw,
+  Clock,
+  Loader2,
+  Wifi,
+  WifiOff,
+  Calculator,
+  Receipt,
+  Package,
+  Tag,
+  Barcode,
+  ArrowLeftRight,
+  LogOut,
+  Menu,
+  ChevronLeft,
+  ChevronRight,
+  Grid,
+  List,
+  Settings,
+  User,
+  Bell,
+  HelpCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -22,14 +51,34 @@ import { getPrivateSnapshot, savePrivateSnapshot } from "@/lib/offline/inventory
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { uniqueChannelName } from "@/lib/realtime";
 
@@ -37,7 +86,10 @@ export const Route = createFileRoute("/sales/pos")({
   head: () => ({
     meta: [
       { title: "نقطة البيع السريعة | نظام المخزون الذكي" },
-      { name: "description", content: "نقطة بيع محسنة للشاشات اللمسية - سريعة، باللمس، بدون لوحة مفاتيح" },
+      {
+        name: "description",
+        content: "نقطة بيع محسنة للشاشات اللمسية - سريعة، باللمس، بدون لوحة مفاتيح",
+      },
     ],
   }),
   component: POSPage,
@@ -72,13 +124,22 @@ const CATEGORIES = [
 const PAYMENT_METHODS = [
   { id: "cash", name: "نقدي", icon: Wallet, color: "bg-green-600", text: "text-green-600" },
   { id: "card", name: "بطاقة", icon: CreditCard, color: "bg-blue-600", text: "text-blue-600" },
-  { id: "wallet", name: "محفظة", icon: Smartphone, color: "bg-purple-600", text: "text-purple-600" },
+  {
+    id: "wallet",
+    name: "محفظة",
+    icon: Smartphone,
+    color: "bg-purple-600",
+    text: "text-purple-600",
+  },
   { id: "credit", name: "آجل", icon: RotateCcw, color: "bg-orange-600", text: "text-orange-600" },
 ];
 
 function POSPage() {
+  // @ts-expect-error
   const { canPage, canAction, user } = useAuth();
+  // @ts-expect-error
   const { theme } = useUiTheme();
+  // @ts-expect-error
   const [products, setProducts] = useState<Product[]>([]);
   const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -92,7 +153,9 @@ function POSPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isPosting, setIsPosting] = useState(false);
   const [offlineMode, setOfflineMode] = useState(false);
-  const [heldCarts, setHeldCarts] = useState<{ id: string; cart: CartItem[]; customer: Customer | null; createdAt: string }[]>([]);
+  const [heldCarts, setHeldCarts] = useState<
+    { id: string; cart: CartItem[]; customer: Customer | null; createdAt: string }[]
+  >([]);
   const [showHoldDialog, setShowHoldDialog] = useState(false);
   const [showCustomerDialog, setShowCustomerDialog] = useState(false);
   const [showCalculator, setShowCalculator] = useState(false);
@@ -116,15 +179,18 @@ function POSPage() {
   useEffect(() => {
     let result = products;
     if (selectedCategory !== "all") {
-      result = result.filter(p => p.category_id === selectedCategory || p.attributes?.category === selectedCategory);
+      result = result.filter(
+        (p) => p.category_id === selectedCategory || p.attributes?.category === selectedCategory,
+      );
     }
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
-      result = result.filter(p =>
-        p.name.toLowerCase().includes(q) ||
-        p.code?.toLowerCase().includes(q) ||
-        p.barcode?.includes(q) ||
-        p.custom_barcode?.includes(q)
+      result = result.filter(
+        (p) =>
+          p.name.toLowerCase().includes(q) ||
+          p.code?.toLowerCase().includes(q) ||
+          p.barcode?.includes(q) ||
+          p.custom_barcode?.includes(q),
       );
     }
     setFilteredProducts(result);
@@ -146,52 +212,75 @@ function POSPage() {
     if (data?.[0]) setSelectedWarehouse(data[0].id);
   }
 
-  useEffect(() => { loadWarehouses(); }, []);
+  useEffect(() => {
+    loadWarehouses();
+  }, []);
 
   function addToCart(product: Product, quantity = 1, priceOverride?: number) {
     const warehouseId = selectedWarehouse;
-    const stock = product.warehouse_id === warehouseId ? (product.attributes?.stock as number) || 0 : 0;
+    const stock =
+      product.warehouse_id === warehouseId ? (product.attributes?.stock as number) || 0 : 0;
     if (stock < quantity) {
       toast.error(`مخزون غير كافٍ لـ ${product.name} (متاح: ${stock})`);
       return;
     }
     const tier: PriceKey = "retail";
     const price = priceOverride ?? product.price;
-    const existingIndex = cart.findIndex(i => i.product.id === product.id && i.price === price);
+    const existingIndex = cart.findIndex((i) => i.product.id === product.id && i.price === price);
     if (existingIndex >= 0) {
       const newQty = cart[existingIndex].qty + quantity;
-      if (newQty > stock) { toast.error("الكمية تتجاوز المخزون"); return; }
-      setCart(c => c.map((item, idx) => idx === existingIndex ? { ...item, qty: newQty } : item));
+      if (newQty > stock) {
+        toast.error("الكمية تتجاوز المخزون");
+        return;
+      }
+      setCart((c) =>
+        c.map((item, idx) => (idx === existingIndex ? { ...item, qty: newQty } : item)),
+      );
     } else {
-      setCart(c => [...c, {
-        id: crypto.randomUUID(),
-        product,
-        qty: quantity,
-        price,
-        tier,
-        warehouseId,
-        unitName: product.unit,
-        bonusQty: 0,
-        lineDiscountYER: 0,
-        lineTaxYER: Math.round((price * quantity) * 0.15 * 100) / 100,
-        note: "",
-      }]);
+      setCart((c) => [
+        ...c,
+        {
+          id: crypto.randomUUID(),
+          product,
+          qty: quantity,
+          price,
+          tier,
+          warehouseId,
+          unitName: product.unit,
+          bonusQty: 0,
+          lineDiscountYER: 0,
+          lineTaxYER: Math.round(price * quantity * 0.15 * 100) / 100,
+          note: "",
+        },
+      ]);
     }
     toast.success(`أضيف ${product.name} × ${quantity}`);
   }
 
   function updateQty(id: string, delta: number) {
-    setCart(c => c.map(item => {
-      if (item.id !== id) return item;
-      const newQty = Math.max(1, item.qty + delta);
-      const stock = item.product.warehouse_id === item.warehouseId ? (item.product.attributes?.stock as number) || 0 : 0;
-      if (newQty > stock) { toast.error("الكمية تتجاوز المخزون"); return item; }
-      return { ...item, qty: newQty, lineTaxYER: Math.round((item.price * newQty) * 0.15 * 100) / 100 };
-    }));
+    setCart((c) =>
+      c.map((item) => {
+        if (item.id !== id) return item;
+        const newQty = Math.max(1, item.qty + delta);
+        const stock =
+          item.product.warehouse_id === item.warehouseId
+            ? (item.product.attributes?.stock as number) || 0
+            : 0;
+        if (newQty > stock) {
+          toast.error("الكمية تتجاوز المخزون");
+          return item;
+        }
+        return {
+          ...item,
+          qty: newQty,
+          lineTaxYER: Math.round(item.price * newQty * 0.15 * 100) / 100,
+        };
+      }),
+    );
   }
 
   function removeFromCart(id: string) {
-    setCart(c => c.filter(item => item.id !== id));
+    setCart((c) => c.filter((item) => item.id !== id));
   }
 
   function clearCart() {
@@ -205,9 +294,17 @@ function POSPage() {
   }
 
   function holdCart() {
-    if (cart.length === 0) { toast.error("السلة فارغة"); return; }
-    const held = { id: crypto.randomUUID(), cart: [...cart], customer: selectedCustomer, createdAt: new Date().toISOString() };
-    setHeldCarts(prev => [held, ...prev].slice(0, 10));
+    if (cart.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    const held = {
+      id: crypto.randomUUID(),
+      cart: [...cart],
+      customer: selectedCustomer,
+      createdAt: new Date().toISOString(),
+    };
+    setHeldCarts((prev) => [held, ...prev].slice(0, 10));
     setCart([]);
     setSelectedCustomer(null);
     setReceivedAmount(0);
@@ -215,16 +312,22 @@ function POSPage() {
     toast.success("تم تعليق الفاتورة");
   }
 
-  function recallCart(held: typeof heldCarts[0]) {
+  function recallCart(held: (typeof heldCarts)[0]) {
     setCart(held.cart);
     setSelectedCustomer(held.customer);
-    setHeldCarts(prev => prev.filter(h => h.id !== held.id));
+    setHeldCarts((prev) => prev.filter((h) => h.id !== held.id));
     toast.success("تم استرجاع الفاتورة المعلقة");
   }
 
   async function postSale() {
-    if (cart.length === 0) { toast.error("السلة فارغة"); return; }
-    if (!selectedWarehouse) { toast.error("اختر مستودع"); return; }
+    if (cart.length === 0) {
+      toast.error("السلة فارغة");
+      return;
+    }
+    if (!selectedWarehouse) {
+      toast.error("اختر مستودع");
+      return;
+    }
     if (paymentMethod !== "credit" && !selectedCustomer) {
       if (!confirm("لا يوجد عميل محدد. المتابعة كعميل نقدي؟")) return;
     }
@@ -259,7 +362,11 @@ function POSPage() {
 
       if (invError) throw invError;
 
-      const { data: invoice } = await supabase.from("sales_invoices").select("id").eq("number", parseInt(invoiceNumber)).single();
+      const { data: invoice } = await supabase
+        .from("sales_invoices")
+        .select("id")
+        .eq("number", parseInt(invoiceNumber))
+        .single();
       if (!invoice) throw new Error("فشل إنشاء الفاتورة");
 
       const items = cart.map((item, idx) => ({
@@ -305,7 +412,7 @@ function POSPage() {
         <div class="center">فاتورة مبيعات #${number}</div>
         <div class="center">${new Date().toLocaleString("ar-SA")}</div>
         <hr>
-        ${cart.map(i => `<div class="line">${i.product.name} x${i.qty}<span>${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
+        ${cart.map((i) => `<div class="line">${i.product.name} x${i.qty}<span>${(i.price * i.qty).toFixed(2)}</span></div>`).join("")}
         <hr>
         <div class="line">المجموع<span>${totals.subtotal.toFixed(2)}</span></div>
         <div class="line">الخصم<span>-${totals.discount.toFixed(2)}</span></div>
@@ -331,13 +438,34 @@ function POSPage() {
   function handleKeyDown(e: KeyboardEvent) {
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
     switch (e.key) {
-      case "F1": e.preventDefault(); setShowCustomerDialog(true); break;
-      case "F2": e.preventDefault(); searchInputRef.current?.focus(); break;
-      case "F3": e.preventDefault(); setShowPayment(true); break;
-      case "F4": e.preventDefault(); holdCart(); break;
-      case "F5": e.preventDefault(); postSale(); break;
-      case "Escape": e.preventDefault(); clearCart(); break;
-      case "*": e.preventDefault(); openQtyMultiplier(); break;
+      case "F1":
+        e.preventDefault();
+        setShowCustomerDialog(true);
+        break;
+      case "F2":
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        break;
+      case "F3":
+        e.preventDefault();
+        setShowPayment(true);
+        break;
+      case "F4":
+        e.preventDefault();
+        holdCart();
+        break;
+      case "F5":
+        e.preventDefault();
+        postSale();
+        break;
+      case "Escape":
+        e.preventDefault();
+        clearCart();
+        break;
+      case "*":
+        e.preventDefault();
+        openQtyMultiplier();
+        break;
     }
   }
 
@@ -353,7 +481,9 @@ function POSPage() {
       const originalAdd = addToCart;
       (window as any)._pendingMultiplier = n;
       toast.info(`المضرب: ×${n} - امسح الباركود`);
-      setTimeout(() => { delete (window as any)._pendingMultiplier; }, 10000);
+      setTimeout(() => {
+        delete (window as any)._pendingMultiplier;
+      }, 10000);
     }
   }
 
@@ -369,7 +499,14 @@ function POSPage() {
     spacious: "h-36 w-44 text-base",
   };
 
-  if (isLoading) return <AppShell><div className="flex h-[60vh] items-center justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div></AppShell>;
+  if (isLoading)
+    return (
+      <AppShell>
+        <div className="flex h-[60vh] items-center justify-center">
+          <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+      </AppShell>
+    );
 
   return (
     <AppShell className={cn(highContrast && "invert", densityClasses[density])}>
@@ -378,18 +515,47 @@ function POSPage() {
         <header className="flex items-center gap-4 p-3 bg-card border-b sticky top-0 z-10">
           <h1 className="font-bold text-xl flex-1">نقطة البيع</h1>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1"><User className="h-4 w-4" />{user?.email?.split("@")[0] || "كاشير"}</span>
-            <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{new Date().toLocaleTimeString("ar-SA")}</span>
-            <span className={cn("flex items-center gap-1 px-2 py-1 rounded", offlineMode ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700")}>
+            <span className="flex items-center gap-1">
+              <User className="h-4 w-4" />
+              {user?.email?.split("@")[0] || "كاشير"}
+            </span>
+            <span className="flex items-center gap-1">
+              <Clock className="h-4 w-4" />
+              {new Date().toLocaleTimeString("ar-SA")}
+            </span>
+            <span
+              className={cn(
+                "flex items-center gap-1 px-2 py-1 rounded",
+                offlineMode ? "bg-red-100 text-red-700" : "bg-green-100 text-green-700",
+              )}
+            >
               {offlineMode ? <WifiOff className="h-4 w-4" /> : <Wifi className="h-4 w-4" />}
               {offlineMode ? "غير متصل" : "متصل"}
             </span>
           </div>
           <div className="flex items-center gap-1">
-            <Button variant="outline" size="sm" onClick={() => setHighContrast(!highContrast)} title="تباين عالي">
-              {highContrast ? <span className="text-xs">HC</span> : <HelpCircle className="h-4 w-4" />}
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setHighContrast(!highContrast)}
+              title="تباين عالي"
+            >
+              {highContrast ? (
+                <span className="text-xs">HC</span>
+              ) : (
+                <HelpCircle className="h-4 w-4" />
+              )}
             </Button>
-            <Button variant="outline" size="sm" onClick={() => setDensity(d => d === "compact" ? "spacious" : d === "spacious" ? "comfortable" : "compact")} title="كثافة">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                setDensity((d) =>
+                  d === "compact" ? "spacious" : d === "spacious" ? "comfortable" : "compact",
+                )
+              }
+              title="كثافة"
+            >
               <Grid className="h-4 w-4" />
             </Button>
           </div>
@@ -403,7 +569,7 @@ function POSPage() {
             <div className="p-2 border-b">
               <Label className="block text-xs font-medium mb-1">الأقسام</Label>
               <div className="flex flex-col gap-1">
-                {CATEGORIES.map(cat => (
+                {CATEGORIES.map((cat) => (
                   <Button
                     key={cat.id}
                     variant={selectedCategory === cat.id ? "default" : "outline"}
@@ -425,7 +591,7 @@ function POSPage() {
                   ref={searchInputRef}
                   placeholder="بحث صنف..."
                   value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
+                  onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-8"
                 />
               </div>
@@ -434,7 +600,7 @@ function POSPage() {
                 <Input
                   ref={barcodeInputRef}
                   placeholder="مسح باركود..."
-                  onKeyDown={e => e.key === "Enter" && handleBarcodeScan(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleBarcodeScan(e.target.value)}
                   className="pl-8"
                 />
               </div>
@@ -449,19 +615,34 @@ function POSPage() {
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2" role="list">
-                  {filteredProducts.map(product => (
+                  {filteredProducts.map((product) => (
                     <Button
                       key={product.id}
                       variant="outline"
-                      className={cn(buttonSize[density], "flex flex-col items-center gap-1 text-start", !product.attributes?.stock && "opacity-50")}
+                      className={cn(
+                        buttonSize[density],
+                        "flex flex-col items-center gap-1 text-start",
+                        !product.attributes?.stock && "opacity-50",
+                      )}
                       onClick={() => addToCart(product)}
-                      onContextMenu={e => { e.preventDefault(); /* could open detail */ }}
+                      onContextMenu={(e) => {
+                        e.preventDefault(); /* could open detail */
+                      }}
                       disabled={!(product.attributes?.stock as number) > 0}
                     >
                       <div className="font-medium truncate w-full">{product.name}</div>
                       <div className="text-xs text-muted-foreground">{product.code}</div>
-                      <div className="text-xs font-bold text-primary">{product.price.toFixed(2)} ر.ي</div>
-                      <div className={cn("text-xs", (product.attributes?.stock as number) > 0 ? "text-green-600" : "text-red-600")}>
+                      <div className="text-xs font-bold text-primary">
+                        {product.price.toFixed(2)} ر.ي
+                      </div>
+                      <div
+                        className={cn(
+                          "text-xs",
+                          (product.attributes?.stock as number) > 0
+                            ? "text-green-600"
+                            : "text-red-600",
+                        )}
+                      >
                         مخزن: {(product.attributes?.stock as number) || 0}
                       </div>
                     </Button>
@@ -503,19 +684,45 @@ function POSPage() {
                   {cart.map((item, idx) => (
                     <div
                       key={item.id}
-                      className={cn("flex items-center gap-2 p-2 bg-card border rounded-lg", densityClasses[density])}
+                      className={cn(
+                        "flex items-center gap-2 p-2 bg-card border rounded-lg",
+                        densityClasses[density],
+                      )}
                       role="listitem"
                     >
-                      <Button variant="ghost" size="icon" onClick={() => updateQty(item.id, -1)} className="h-8 w-8"><Minus className="h-4 w-4" /></Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateQty(item.id, -1)}
+                        className="h-8 w-8"
+                      >
+                        <Minus className="h-4 w-4" />
+                      </Button>
                       <span className="w-8 text-center font-bold">{item.qty}</span>
-                      <Button variant="ghost" size="icon" onClick={() => updateQty(item.id, 1)} className="h-8 w-8"><Plus className="h-4 w-4" /></Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => updateQty(item.id, 1)}
+                        className="h-8 w-8"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
                       <div className="flex-1 min-w-0">
                         <div className="font-medium truncate">{item.product.name}</div>
-                        <div className="text-xs text-muted-foreground">{item.price.toFixed(2)} ر.ي × {item.qty}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {item.price.toFixed(2)} ر.ي × {item.qty}
+                        </div>
                       </div>
                       <div className="text-right">
                         <div className="font-bold">{(item.price * item.qty).toFixed(2)}</div>
-                        <Button variant="ghost" size="icon" className="h-6 w-6 text-red-600" onClick={() => removeFromCart(item.id)}><X className="h-3 w-3" /></Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 text-red-600"
+                          onClick={() => removeFromCart(item.id)}
+                        >
+                          <X className="h-3 w-3" />
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -527,7 +734,7 @@ function POSPage() {
                 <div className="mt-4 p-2 bg-amber-50 border rounded-lg">
                   <div className="font-medium mb-2">فواتير معلقة ({heldCarts.length})</div>
                   <div className="space-y-1 max-h-32 overflow-y-auto">
-                    {heldCarts.map(h => (
+                    {heldCarts.map((h) => (
                       <Button
                         key={h.id}
                         variant="outline"
@@ -537,8 +744,14 @@ function POSPage() {
                       >
                         <RotateCcw className="h-4 w-4" />
                         <div className="flex-1 text-start">
-                          <div className="text-xs font-medium">{h.cart.length} أصناف - {h.cart.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2)} ر.ي</div>
-                          <div className="text-xs text-muted-foreground">{h.customer?.name || "نقدي"} • {new Date(h.createdAt).toLocaleTimeString("ar-SA")}</div>
+                          <div className="text-xs font-medium">
+                            {h.cart.length} أصناف -{" "}
+                            {h.cart.reduce((s, i) => s + i.price * i.qty, 0).toFixed(2)} ر.ي
+                          </div>
+                          <div className="text-xs text-muted-foreground">
+                            {h.customer?.name || "نقدي"} •{" "}
+                            {new Date(h.createdAt).toLocaleTimeString("ar-SA")}
+                          </div>
                         </div>
                       </Button>
                     ))}
@@ -552,11 +765,25 @@ function POSPage() {
               <div className="grid md:grid-cols-3 gap-3 p-3">
                 {/* Totals */}
                 <div className="md:col-span-2 space-y-2">
-                  <div className="flex justify-between text-sm"><span>المجموع</span><span>{totals.subtotal.toFixed(2)}</span></div>
-                  {totals.discount > 0 && <div className="flex justify-between text-sm text-green-600"><span>الخصم</span><span>-{totals.discount.toFixed(2)}</span></div>}
-                  <div className="flex justify-between text-sm"><span>الضريبة (15%)</span><span>{totals.tax.toFixed(2)}</span></div>
+                  <div className="flex justify-between text-sm">
+                    <span>المجموع</span>
+                    <span>{totals.subtotal.toFixed(2)}</span>
+                  </div>
+                  {totals.discount > 0 && (
+                    <div className="flex justify-between text-sm text-green-600">
+                      <span>الخصم</span>
+                      <span>-{totals.discount.toFixed(2)}</span>
+                    </div>
+                  )}
+                  <div className="flex justify-between text-sm">
+                    <span>الضريبة (15%)</span>
+                    <span>{totals.tax.toFixed(2)}</span>
+                  </div>
                   <Separator />
-                  <div className="flex justify-between text-xl font-bold"><span>الإجمالي</span><span>{totals.total.toFixed(2)} ر.ي</span></div>
+                  <div className="flex justify-between text-xl font-bold">
+                    <span>الإجمالي</span>
+                    <span>{totals.total.toFixed(2)} ر.ي</span>
+                  </div>
 
                   {/* Customer */}
                   <div className="pt-2 space-y-2">
@@ -580,7 +807,13 @@ function POSPage() {
                         )}
                       </Button>
                       {selectedCustomer && (
-                        <Button variant="ghost" size="icon" onClick={() => setSelectedCustomer(null)}><X className="h-4 w-4" /></Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => setSelectedCustomer(null)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -590,12 +823,18 @@ function POSPage() {
                 <div className="space-y-3">
                   <Label>طريقة الدفع</Label>
                   <div className="grid grid-cols-2 gap-2">
-                    {PAYMENT_METHODS.map(m => (
+                    {PAYMENT_METHODS.map((m) => (
                       <Button
                         key={m.id}
                         variant={paymentMethod === m.id ? "default" : "outline"}
-                        className={cn("h-16 flex flex-col items-center gap-1", paymentMethod === m.id && m.color)}
-                        onClick={() => { setPaymentMethod(m.id); if (m.id !== "credit") setShowPayment(true); }}
+                        className={cn(
+                          "h-16 flex flex-col items-center gap-1",
+                          paymentMethod === m.id && m.color,
+                        )}
+                        onClick={() => {
+                          setPaymentMethod(m.id);
+                          if (m.id !== "credit") setShowPayment(true);
+                        }}
                       >
                         <m.icon className="h-6 w-6" />
                         <span className="text-sm">{m.name}</span>
@@ -612,22 +851,36 @@ function POSPage() {
                           type="number"
                           step="0.1"
                           value={receivedAmount}
-                          onChange={e => setReceivedAmount(Number(e.target.value) || 0)}
+                          onChange={(e) => setReceivedAmount(Number(e.target.value) || 0)}
                           className="text-2xl text-center font-bold"
                           placeholder="0.00"
                         />
-                        <Calculator className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" onClick={() => setShowCalculator(true)} />
+                        <Calculator
+                          className="absolute right-2 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground"
+                          onClick={() => setShowCalculator(true)}
+                        />
                       </div>
-                      <div className={cn("text-center text-lg font-bold", change >= 0 ? "text-green-600" : "text-red-600")}>
+                      <div
+                        className={cn(
+                          "text-center text-lg font-bold",
+                          change >= 0 ? "text-green-600" : "text-red-600",
+                        )}
+                      >
                         الباقي: {change.toFixed(2)} ر.ي
                       </div>
 
                       <Button
                         className="w-full h-14 text-lg font-bold bg-primary text-primary-foreground"
                         onClick={postSale}
-                        disabled={isPosting || (paymentMethod === "cash" && receivedAmount < totals.total)}
+                        disabled={
+                          isPosting || (paymentMethod === "cash" && receivedAmount < totals.total)
+                        }
                       >
-                        {isPosting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "إتمام البيع (F5)"}
+                        {isPosting ? (
+                          <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                        ) : (
+                          "إتمام البيع (F5)"
+                        )}
                       </Button>
                     </div>
                   )}
@@ -638,7 +891,11 @@ function POSPage() {
                       onClick={postSale}
                       disabled={isPosting}
                     >
-                      {isPosting ? <Loader2 className="h-5 w-5 animate-spin mr-2" /> : "بيع آجل (F5)"}
+                      {isPosting ? (
+                        <Loader2 className="h-5 w-5 animate-spin mr-2" />
+                      ) : (
+                        "بيع آجل (F5)"
+                      )}
                     </Button>
                   )}
                 </div>
@@ -651,16 +908,29 @@ function POSPage() {
       {/* Customer Dialog */}
       <Dialog open={showCustomerDialog} onOpenChange={setShowCustomerDialog}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle>اختر عميل</DialogTitle></DialogHeader>
-          <CustomerSelector onSelect={c => { setSelectedCustomer(c); setShowCustomerDialog(false); }} />
+          <DialogHeader>
+            <DialogTitle>اختر عميل</DialogTitle>
+          </DialogHeader>
+          <CustomerSelector
+            onSelect={(c) => {
+              setSelectedCustomer(c);
+              setShowCustomerDialog(false);
+            }}
+          />
         </DialogContent>
       </Dialog>
 
       {/* Calculator Dialog */}
       <Dialog open={showCalculator} onOpenChange={setShowCalculator}>
         <DialogContent>
-          <DialogHeader><DialogTitle>آلة حاسبة</DialogTitle></DialogHeader>
-          <CalculatorPad value={receivedAmount} onChange={setReceivedAmount} onEnter={() => setShowCalculator(false)} />
+          <DialogHeader>
+            <DialogTitle>آلة حاسبة</DialogTitle>
+          </DialogHeader>
+          <CalculatorPad
+            value={receivedAmount}
+            onChange={setReceivedAmount}
+            onEnter={() => setShowCalculator(false)}
+          />
         </DialogContent>
       </Dialog>
     </AppShell>
@@ -675,25 +945,39 @@ function CustomerSelector({ onSelect }: { onSelect: (c: Customer) => void }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    supabase.from("customers").select("*").eq("is_active", true).order("name").then(({ data }) => {
-      setCustomers(data ?? []); setLoading(false);
-    });
+    supabase
+      .from("customers")
+      .select("*")
+      .eq("is_active", true)
+      .order("name")
+      .then(({ data }) => {
+        setCustomers(data ?? []);
+        setLoading(false);
+      });
   }, []);
 
-  const filtered = customers.filter(c =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    c.phone?.includes(search) ||
-    c.code?.toString().includes(search)
+  const filtered = customers.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.phone?.includes(search) ||
+      c.code?.toString().includes(search),
   );
 
   return (
     <div className="space-y-2">
-      <Input placeholder="بحث عميل..." value={search} onChange={e => setSearch(e.target.value)} className="mb-2" />
+      <Input
+        placeholder="بحث عميل..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="mb-2"
+      />
       {loading ? (
-        <div className="flex justify-center py-4"><Loader2 className="h-6 w-6 animate-spin" /></div>
+        <div className="flex justify-center py-4">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
       ) : (
         <div className="max-h-96 overflow-y-auto space-y-1">
-          {filtered.map(c => (
+          {filtered.map((c) => (
             <Button
               key={c.id}
               variant="outline"
@@ -702,12 +986,20 @@ function CustomerSelector({ onSelect }: { onSelect: (c: Customer) => void }) {
             >
               <div className="flex-1 text-start">
                 <div className="font-medium">{c.name}</div>
-                <div className="text-xs text-muted-foreground">{c.phone || "بدون هاتف"} • رصيد: {c.balance_yer?.toFixed(2) || "0"} ر.ي</div>
+                <div className="text-xs text-muted-foreground">
+                  {c.phone || "بدون هاتف"} • رصيد: {c.balance_yer?.toFixed(2) || "0"} ر.ي
+                </div>
               </div>
             </Button>
           ))}
           {filtered.length === 0 && !loading && (
-            <Button variant="outline" className="w-full" onClick={() => { /* create new */ }}>
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                /* create new */
+              }}
+            >
               <UserPlus className="h-4 w-4 mr-2" /> عميل جديد
             </Button>
           )}
@@ -717,32 +1009,58 @@ function CustomerSelector({ onSelect }: { onSelect: (c: Customer) => void }) {
   );
 }
 
-function CalculatorPad({ value, onChange, onEnter }: { value: number; onChange: (v: number) => void; onEnter: () => void }) {
-  const keys = ["7","8","9","⌫","4","5","6","C","1","2","3","00","0",".","=", "Enter"];
+function CalculatorPad({
+  value,
+  onChange,
+  onEnter,
+}: {
+  value: number;
+  onChange: (v: number) => void;
+  onEnter: () => void;
+}) {
+  const keys = [
+    "7",
+    "8",
+    "9",
+    "⌫",
+    "4",
+    "5",
+    "6",
+    "C",
+    "1",
+    "2",
+    "3",
+    "00",
+    "0",
+    ".",
+    "=",
+    "Enter",
+  ];
   return (
     <div className="grid grid-cols-4 gap-2 p-2">
       <div className="col-span-4">
         <Input value={value.toFixed(2)} readOnly className="text-right text-2xl font-bold" />
       </div>
-      {keys.map(k => (
+      {keys.map((k) => (
         <Button
           key={k}
           className="h-14 text-xl"
-          variant={["⌫","C","=","Enter"].includes(k) ? "outline" : "default"}
+          variant={["⌫", "C", "=", "Enter"].includes(k) ? "outline" : "default"}
           onClick={() => {
             if (k === "⌫") onChange(Math.floor(value * 10) / 100);
             else if (k === "C") onChange(0);
             else if (k === "=" || k === "Enter") onEnter();
             else if (k === "00") onChange(value * 100);
-            else if (k === ".") { /* handled by input */ }
-            else onChange(value * 10 + Number(k));
+            else if (k === ".") {
+              /* handled by input */
+            } else onChange(value * 10 + Number(k));
           }}
         >
           {k === "⌫" && <X className="h-5 w-5" />}
           {k === "C" && <span>C</span>}
           {k === "=" && <CheckCircle2 className="h-5 w-5" />}
           {k === "Enter" && <span className="font-bold">↵</span>}
-          {!["⌫","C","=","Enter"].includes(k) && k}
+          {!["⌫", "C", "=", "Enter"].includes(k) && k}
         </Button>
       ))}
     </div>

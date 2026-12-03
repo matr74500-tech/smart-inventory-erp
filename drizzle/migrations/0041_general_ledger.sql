@@ -1,17 +1,17 @@
 -- ============================================================================
--- migration 0041: جدول general_ledger
+-- migration 0041: جدول general_ledger (متوافقة مع جميع إصدارات PostgreSQL)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.general_ledger (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  account_code text NOT NULL COMMENT 'كود الحساب (e.g., 1000, 2000, 4000, 5000, 6000, 1100)',
+  account_code text NOT NULL,
   debit numeric NOT NULL DEFAULT 0 CHECK (debit >= 0),
   credit numeric NOT NULL DEFAULT 0 CHECK (credit >= 0),
   currency_code text NOT NULL DEFAULT 'yer' REFERENCES public.currencies(code),
   exchange_rate numeric NOT NULL DEFAULT 1 CHECK (exchange_rate > 0),
-  source_table text NOT NULL COMMENT 'اسم جدول المصدر (sales_invoices, purchase_invoices, payments, stock_movements)',
-  source_key uuid NOT NULL COMMENT 'مفتاح المصدر (id) للربط مع السجل',
-  description text NOT NULL COMMENT 'وصف الحركة (e.g., "بيع #123")',
+  source_table text NOT NULL,
+  source_key uuid NOT NULL,
+  description text NOT NULL,
   source_date timestamptz NOT NULL DEFAULT now(),
   created_by uuid REFERENCES auth.users(id) ON DELETE SET NULL,
   created_at timestamptz NOT NULL DEFAULT now()
@@ -32,7 +32,7 @@ CREATE POLICY "read general ledger" ON public.general_ledger FOR SELECT TO authe
 -- سياسة الكتابة: تسمح للأدمن والوظائف بتنفيذ القيود
 CREATE POLICY "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
 
--- تعليقات على الأعمدة لتوثيق الغرض
+-- تعليقات على الأعمدة لتوثيق الغرض (بعد إنشاء الجدول)
 COMMENT ON TABLE public.general_ledger IS 'السجل المحاسبي العام - جميع القيود المالية الثنائية';
 COMMENT ON COLUMN public.general_ledger.account_code IS 'كود الحساب من chart of accounts (e.g., 1000, 2000, 4000, 5000, 6000, 1100)';
 COMMENT ON COLUMN public.general_ledger.debit IS 'المبلغ الدائن (debit) - حيث يذهب المال';
@@ -44,7 +44,7 @@ COMMENT ON COLUMN public.general_ledger.source_key IS 'مفتاح المصدر (
 COMMENT ON COLUMN public.general_ledger.description IS 'وصف الحركة (e.g., "بيع #123 للأصناف")';
 COMMENT ON COLUMN public.general_ledger.source_date IS 'تاريخ الحركة';
 COMMENT ON COLUMN public.general_ledger.created_by IS 'المستخدم الذي created القيود';
-COMMENT ON COLUMN public.general_ledger.created_at هو 'وقت création القيود';
+COMMENT ON COLUMN public.general_ledger.created_at IS 'وقت création القيود';
 
 -- مثال قياسي للإدراجات (يمكن إزالتها لاحقاً)
 INSERT INTO public.general_ledger (account_code, debit, credit, currency_code, exchange_rate, source_table, source_key, description, created_by)
