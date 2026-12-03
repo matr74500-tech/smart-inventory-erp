@@ -39,6 +39,7 @@ import {
   Minimize,
   Maximize,
   Database,
+  Zap,
 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { useInventory } from "@/hooks/use-inventory";
