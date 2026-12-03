@@ -14,7 +14,7 @@ function AuditLogPage() {
   const [recordId, setRecordId] = useState("");
 
   useEffect(() => {
-    const q = supabase
+    let q = supabase
       .from("audit_log")
       .select("*")
       .order("created_at", { ascending: false })
