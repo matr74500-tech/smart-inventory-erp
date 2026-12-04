@@ -71,9 +71,16 @@ import { Route as AccountingTaxCodesRouteImport } from './routes/accounting/tax-
 import { Route as AccountingTrialBalanceRouteImport } from './routes/accounting/trial-balance'
 import { Route as AccountingVatReportRouteImport } from './routes/accounting/vat-report'
 import { Route as AccountingVatReturnRouteImport } from './routes/accounting/vat-return'
+import { Route as AdminInventoryRouteImport } from './routes/admin/inventory'
+import { Route as SalesCustomersRouteImport } from './routes/sales/customers'
+import { Route as SalesDeliveryRouteImport } from './routes/sales/delivery'
 import { Route as SalesInvoiceRouteImport } from './routes/sales/invoice'
+import { Route as SalesOrdersRouteImport } from './routes/sales/orders'
 import { Route as SalesPosRouteImport } from './routes/sales/pos'
 import { Route as SalesQuickRouteImport } from './routes/sales/quick'
+import { Route as SalesQuotationsRouteImport } from './routes/sales/quotations'
+import { Route as SalesReportsRouteImport } from './routes/sales/reports'
+import { Route as SalesReturnsRouteImport } from './routes/sales/returns'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -390,9 +397,29 @@ const AccountingVatReturnRoute = AccountingVatReturnRouteImport.update({
   path: '/accounting/vat-return',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminInventoryRoute = AdminInventoryRouteImport.update({
+  id: '/admin/inventory',
+  path: '/admin/inventory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SalesCustomersRoute = SalesCustomersRouteImport.update({
+  id: '/customers',
+  path: '/customers',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesDeliveryRoute = SalesDeliveryRouteImport.update({
+  id: '/delivery',
+  path: '/delivery',
+  getParentRoute: () => SalesRoute,
+} as any)
 const SalesInvoiceRoute = SalesInvoiceRouteImport.update({
   id: '/invoice',
   path: '/invoice',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesOrdersRoute = SalesOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
   getParentRoute: () => SalesRoute,
 } as any)
 const SalesPosRoute = SalesPosRouteImport.update({
@@ -403,6 +430,21 @@ const SalesPosRoute = SalesPosRouteImport.update({
 const SalesQuickRoute = SalesQuickRouteImport.update({
   id: '/quick',
   path: '/quick',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesQuotationsRoute = SalesQuotationsRouteImport.update({
+  id: '/quotations',
+  path: '/quotations',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesReportsRoute = SalesReportsRouteImport.update({
+  id: '/reports',
+  path: '/reports',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesReturnsRoute = SalesReturnsRouteImport.update({
+  id: '/returns',
+  path: '/returns',
   getParentRoute: () => SalesRoute,
 } as any)
 
@@ -469,9 +511,16 @@ export interface FileRoutesByFullPath {
   '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
   '/accounting/vat-report': typeof AccountingVatReportRoute
   '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
   '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
   '/sales/pos': typeof SalesPosRoute
   '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -536,9 +585,16 @@ export interface FileRoutesByTo {
   '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
   '/accounting/vat-report': typeof AccountingVatReportRoute
   '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
   '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
   '/sales/pos': typeof SalesPosRoute
   '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -604,9 +660,16 @@ export interface FileRoutesById {
   '/accounting/trial-balance': typeof AccountingTrialBalanceRoute
   '/accounting/vat-report': typeof AccountingVatReportRoute
   '/accounting/vat-return': typeof AccountingVatReturnRoute
+  '/admin/inventory': typeof AdminInventoryRoute
+  '/sales/customers': typeof SalesCustomersRoute
+  '/sales/delivery': typeof SalesDeliveryRoute
   '/sales/invoice': typeof SalesInvoiceRoute
+  '/sales/orders': typeof SalesOrdersRoute
   '/sales/pos': typeof SalesPosRoute
   '/sales/quick': typeof SalesQuickRoute
+  '/sales/quotations': typeof SalesQuotationsRoute
+  '/sales/reports': typeof SalesReportsRoute
+  '/sales/returns': typeof SalesReturnsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -673,9 +736,16 @@ export interface FileRouteTypes {
     | '/accounting/trial-balance'
     | '/accounting/vat-report'
     | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
     | '/sales/invoice'
+    | '/sales/orders'
     | '/sales/pos'
     | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -740,9 +810,16 @@ export interface FileRouteTypes {
     | '/accounting/trial-balance'
     | '/accounting/vat-report'
     | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
     | '/sales/invoice'
+    | '/sales/orders'
     | '/sales/pos'
     | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
   id:
     | '__root__'
     | '/'
@@ -807,9 +884,16 @@ export interface FileRouteTypes {
     | '/accounting/trial-balance'
     | '/accounting/vat-report'
     | '/accounting/vat-return'
+    | '/admin/inventory'
+    | '/sales/customers'
+    | '/sales/delivery'
     | '/sales/invoice'
+    | '/sales/orders'
     | '/sales/pos'
     | '/sales/quick'
+    | '/sales/quotations'
+    | '/sales/reports'
+    | '/sales/returns'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -875,6 +959,7 @@ export interface RootRouteChildren {
   AccountingTrialBalanceRoute: typeof AccountingTrialBalanceRoute
   AccountingVatReportRoute: typeof AccountingVatReportRoute
   AccountingVatReturnRoute: typeof AccountingVatReturnRoute
+  AdminInventoryRoute: typeof AdminInventoryRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1313,11 +1398,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountingVatReturnRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/inventory': {
+      id: '/admin/inventory'
+      path: '/admin/inventory'
+      fullPath: '/admin/inventory'
+      preLoaderRoute: typeof AdminInventoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sales/customers': {
+      id: '/sales/customers'
+      path: '/customers'
+      fullPath: '/sales/customers'
+      preLoaderRoute: typeof SalesCustomersRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/delivery': {
+      id: '/sales/delivery'
+      path: '/delivery'
+      fullPath: '/sales/delivery'
+      preLoaderRoute: typeof SalesDeliveryRouteImport
+      parentRoute: typeof SalesRoute
+    }
     '/sales/invoice': {
       id: '/sales/invoice'
       path: '/invoice'
       fullPath: '/sales/invoice'
       preLoaderRoute: typeof SalesInvoiceRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/orders': {
+      id: '/sales/orders'
+      path: '/orders'
+      fullPath: '/sales/orders'
+      preLoaderRoute: typeof SalesOrdersRouteImport
       parentRoute: typeof SalesRoute
     }
     '/sales/pos': {
@@ -1334,19 +1447,52 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SalesQuickRouteImport
       parentRoute: typeof SalesRoute
     }
+    '/sales/quotations': {
+      id: '/sales/quotations'
+      path: '/quotations'
+      fullPath: '/sales/quotations'
+      preLoaderRoute: typeof SalesQuotationsRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/reports': {
+      id: '/sales/reports'
+      path: '/reports'
+      fullPath: '/sales/reports'
+      preLoaderRoute: typeof SalesReportsRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/returns': {
+      id: '/sales/returns'
+      path: '/returns'
+      fullPath: '/sales/returns'
+      preLoaderRoute: typeof SalesReturnsRouteImport
+      parentRoute: typeof SalesRoute
+    }
   }
 }
 
 interface SalesRouteChildren {
+  SalesCustomersRoute: typeof SalesCustomersRoute
+  SalesDeliveryRoute: typeof SalesDeliveryRoute
   SalesInvoiceRoute: typeof SalesInvoiceRoute
+  SalesOrdersRoute: typeof SalesOrdersRoute
   SalesPosRoute: typeof SalesPosRoute
   SalesQuickRoute: typeof SalesQuickRoute
+  SalesQuotationsRoute: typeof SalesQuotationsRoute
+  SalesReportsRoute: typeof SalesReportsRoute
+  SalesReturnsRoute: typeof SalesReturnsRoute
 }
 
 const SalesRouteChildren: SalesRouteChildren = {
+  SalesCustomersRoute: SalesCustomersRoute,
+  SalesDeliveryRoute: SalesDeliveryRoute,
   SalesInvoiceRoute: SalesInvoiceRoute,
+  SalesOrdersRoute: SalesOrdersRoute,
   SalesPosRoute: SalesPosRoute,
   SalesQuickRoute: SalesQuickRoute,
+  SalesQuotationsRoute: SalesQuotationsRoute,
+  SalesReportsRoute: SalesReportsRoute,
+  SalesReturnsRoute: SalesReturnsRoute,
 }
 
 const SalesRouteWithChildren = SalesRoute._addFileChildren(SalesRouteChildren)
@@ -1414,6 +1560,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountingTrialBalanceRoute: AccountingTrialBalanceRoute,
   AccountingVatReportRoute: AccountingVatReportRoute,
   AccountingVatReturnRoute: AccountingVatReturnRoute,
+  AdminInventoryRoute: AdminInventoryRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

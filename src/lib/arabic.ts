@@ -43,3 +43,7 @@ export const loginIdentifierToEmail = (value: string) => {
   const identifier = value.trim();
   return identifier.includes("@") ? identifier.toLowerCase() : usernameToEmail(identifier);
 };
+
+export function formatNumber(num: number): string {
+  return num.toLocaleString("ar-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}

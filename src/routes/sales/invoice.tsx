@@ -94,20 +94,12 @@ type CartItem = {
   bonusQty: number;
   lineDiscountPct: number;
   lineDiscountYER: number;
-  lineTaxYER: number;
   note: string;
 };
 
 type Customer = Tables<"customers">;
 type SalesRep = Tables<"sales_representatives">;
 type Warehouse = Tables<"warehouses">;
-type TaxCode = {
-  id: string;
-  code: string;
-  name_ar: string;
-  rate: number;
-  account_id: string | null;
-};
 
 const PRICE_TIER_LABELS: Record<PriceKey, string> = {
   retail: "تجزئة",
@@ -124,7 +116,6 @@ function SalesInvoicePage() {
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [reps, setReps] = useState<SalesRep[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
-  const [taxCodes, setTaxCodes] = useState<TaxCode[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [selectedRep, setSelectedRep] = useState<string>("");
@@ -154,12 +145,10 @@ function SalesInvoicePage() {
       supabase.from("customers").select("*").eq("is_active", true).order("name"),
       supabase.from("sales_representatives").select("*").eq("active", true).order("name"),
       supabase.from("warehouses").select("*").eq("is_active", true).order("name"),
-      supabase.from("tax_codes").select("*").eq("is_active", true).order("code"),
-    ]).then(([c, r, w, t]) => {
+    ]).then(([c, r, w]) => {
       setCustomers(c.data ?? []);
       setReps(r.data ?? []);
       setWarehouses(w.data ?? []);
-      setTaxCodes(t.data ?? []);
       if (w.data?.[0]) setSelectedWarehouse(w.data[0].id);
     });
   }, []);
@@ -180,7 +169,7 @@ function SalesInvoicePage() {
     const subtotal = cart.reduce((s, i) => s + i.qty * i.price, 0);
     const discount = cart.reduce((s, i) => s + i.lineDiscountYER, 0);
     const taxable = subtotal - discount;
-    const tax = cart.reduce((s, i) => s + i.lineTaxYER, 0);
+    const tax = Math.round(taxable * 0.15 * 100) / 100;
     const total = taxable + tax;
     return { subtotal, discount, taxable, tax, total };
   }, [cart]);
@@ -204,7 +193,6 @@ function SalesInvoicePage() {
             ? {
                 ...i,
                 qty: i.qty + 1,
-                lineTaxYER: Math.round(i.price * (i.qty + 1) * 0.15 * 100) / 100,
               }
             : i,
         ),
@@ -223,7 +211,6 @@ function SalesInvoicePage() {
           bonusQty: 0,
           lineDiscountPct: 0,
           lineDiscountYER: 0,
-          lineTaxYER: Math.round(product.price * 0.15 * 100) / 100,
           note: "",
         },
       ]);
@@ -240,9 +227,7 @@ function SalesInvoicePage() {
   function recalcLine(line: CartItem) {
     const lineTotal = line.price * line.qty;
     const discountYER = Math.round(((lineTotal * line.lineDiscountPct) / 100) * 100) / 100;
-    const taxable = lineTotal - discountYER;
-    const taxYER = Math.round(taxable * 0.15 * 100) / 100;
-    updateLine(line.id, { lineDiscountYER: discountYER, lineTaxYER: taxYER });
+    updateLine(line.id, { lineDiscountYER: discountYER });
   }
 
   function removeLine(id: string) {
@@ -396,7 +381,7 @@ function SalesInvoicePage() {
           <div><b>العملة:</b> ${currency} (${exchangeRate})</div>
         </div>
         <table>
-          <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>خصم%</th><th>خصم</th><th>ضريبة</th><th>الإجمالي</th></tr></thead>
+          <thead><tr><th>#</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>السعر</th><th>خصم%</th><th>خصم</th><th>الإجمالي</th></tr></thead>
           <tbody>
             ${cart
               .map(
@@ -409,8 +394,7 @@ function SalesInvoicePage() {
                 <td>${item.price.toFixed(2)}</td>
                 <td>${item.lineDiscountPct}%</td>
                 <td>${item.lineDiscountYER.toFixed(2)}</td>
-                <td>${item.lineTaxYER.toFixed(2)}</td>
-                <td>${(item.price * item.qty - item.lineDiscountYER + item.lineTaxYER).toFixed(2)}</td>
+                <td>${(item.price * item.qty - item.lineDiscountYER).toFixed(2)}</td>
               </tr>
             `,
               )
@@ -678,7 +662,6 @@ function SalesInvoicePage() {
                           <TableHead className="w-24">السعر</TableHead>
                           <TableHead className="w-20">الخصم%</TableHead>
                           <TableHead className="w-24">الخصم</TableHead>
-                          <TableHead className="w-24">الضريبة</TableHead>
                           <TableHead className="w-28">الإجمالي</TableHead>
                           <TableHead className="w-12"></TableHead>
                         </TableRow>
@@ -687,7 +670,7 @@ function SalesInvoicePage() {
                         {cart.length === 0 ? (
                           <TableRow>
                             <TableCell
-                              colSpan={10}
+                              colSpan={9}
                               className="text-center py-8 text-muted-foreground"
                             >
                               لا توجد بنود. اضغط "إضافة صنف" أو ابحث أعلاه.
@@ -749,14 +732,10 @@ function SalesInvoicePage() {
                               <TableCell className="font-medium">
                                 {item.lineDiscountYER.toFixed(2)}
                               </TableCell>
-                              <TableCell className="font-medium">
-                                {item.lineTaxYER.toFixed(2)}
-                              </TableCell>
                               <TableCell className="font-bold text-primary">
                                 {(
                                   item.price * item.qty -
-                                  item.lineDiscountYER +
-                                  item.lineTaxYER
+                                  item.lineDiscountYER
                                 ).toFixed(2)}
                               </TableCell>
                               <TableCell>
@@ -783,7 +762,6 @@ function SalesInvoicePage() {
                           <TableCell className="font-bold text-green-600">
                             -{totals.discount.toFixed(2)}
                           </TableCell>
-                          <TableCell className="font-bold">{totals.tax.toFixed(2)}</TableCell>
                           <TableCell className="font-bold text-xl text-primary">
                             {totals.total.toFixed(2)}
                           </TableCell>

@@ -430,6 +430,14 @@ const NAV: {
     group: "الإعدادات",
   },
 
+  {
+    to: "/admin/inventory",
+    label: "إدارة بيانات المخزون",
+    icon: Warehouse,
+    roles: ["admin"],
+    group: "إدارة النظام",
+  },
+
   { to: "/profile", label: "ملفي الشخصي", icon: User },
   {
     to: "/backup",
