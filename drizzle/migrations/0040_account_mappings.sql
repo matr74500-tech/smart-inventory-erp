@@ -1,7 +1,11 @@
 -- ============================================================================
--- migration 0040: جدول account_mappings
+-- migration 0040: جدول account_mappings (مع DROP TABLE لضمان التوافق)
 -- ============================================================================
 
+-- أولاً: حذف الجدول إن وجد (لتجنب خطأ column does not exist)
+DROP TABLE IF EXISTS public.account_mappings;
+
+-- ثانياً: إنشاء الجدول من الصفر
 CREATE TABLE IF NOT EXISTS public.account_mappings (
   mapping_code text PRIMARY KEY,
   name_ar text NOT NULL,
@@ -14,7 +18,7 @@ CREATE TABLE IF NOT EXISTS public.account_mappings (
   last_used_by uuid REFERENCES auth.users(id)
 );
 
--- أنواع mappings للمحاسبة المزدوجة
+-- ثالثاً: إدخال بيانات مطابقة الحسابات للمحاسبة المزدوجة
 INSERT INTO public.account_mappings (mapping_code, name_ar, name_en, debit_account, credit_account, is_active) VALUES
 -- مبيعات (Revenue)
 ('sale_revenue', 'إيرادات المبيعات', 'Sales Revenue', '4000', '1000', true),
