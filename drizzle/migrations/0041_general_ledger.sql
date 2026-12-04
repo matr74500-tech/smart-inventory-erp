@@ -1,5 +1,5 @@
 -- ============================================================================
--- migration 0041: جدول general_ledger (متوافقة مع جميع إصدارات PostgreSQL)
+-- migration 0041: جدول general_ledger (مع إدارة للسياسات الموجودة)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.general_ledger (
@@ -27,9 +27,12 @@ CREATE INDEX IF NOT EXISTS general_ledger_currency_idx ON public.general_ledger 
 ALTER TABLE public.general_ledger ENABLE ROW LEVEL SECURITY;
 
 -- سياسة القراءة: يمكن للEveryone (الأuthenticated) القراءة للوحات التحكم
+-- ملاحظة: نقوم بحذف السياسة إن وجدت أولاً، ثم إنشائها الجديدة لضمان التوافق مع PostgreSQL 14
+DROP POLICY IF EXISTS "read general ledger" ON public.general_ledger FOR SELECT TO authenticated USING (true);
 CREATE POLICY "read general ledger" ON public.general_ledger FOR SELECT TO authenticated USING (true);
 
 -- سياسة الكتابة: تسمح للأدمن والوظائف بتنفيذ القيود
+DROP POLICY IF EXISTS "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
 CREATE POLICY "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
 
 -- تعليقات على الأعمدة (بعد إنشاء الجدول)
@@ -44,7 +47,7 @@ COMMENT ON COLUMN public.general_ledger.source_key IS 'مفتاح المصدر (
 COMMENT ON COLUMN public.general_ledger.description IS 'وصف الحركة (e.g., "بيع #123 للأصناف")';
 COMMENT ON COLUMN public.general_ledger.source_date IS 'تاريخ الحركة';
 COMMENT ON COLUMN public.general_ledger.created_by IS 'المستخدم الذي created القيود';
-COMMENT ON COLUMN public.general_ledger.created_at IS 'وقت création القيود';
+COMMENT ON COLUMN public.general_ledger.created_at IS 'وقتcreation القيود';
 
 -- مثال قياسي للإدراجات (يمكن إزالتها لاحقاً)
 INSERT INTO public.general_ledger (account_code, debit, credit, currency_code, exchange_rate, source_table, source_key, description, created_by)
