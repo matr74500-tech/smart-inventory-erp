@@ -1,5 +1,5 @@
 -- ============================================================================
--- migration 0041: جدول general_ledger (مع إدارة للسياسات الموجودة)
+-- migration 0041: جدول general_ledger (متوافقة مع PostgreSQL 14)
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS public.general_ledger (
@@ -27,12 +27,24 @@ CREATE INDEX IF NOT EXISTS general_ledger_currency_idx ON public.general_ledger 
 ALTER TABLE public.general_ledger ENABLE ROW LEVEL SECURITY;
 
 -- سياسة القراءة: يمكن للEveryone (الأuthenticated) القراءة للوحات التحكم
--- ملاحظة: نقوم بحذف السياسة إن وجدت أولاً، ثم إنشائها الجديدة لضمان التوافق مع PostgreSQL 14
-DROP POLICY IF EXISTS "read general ledger" ON public.general_ledger FOR SELECT TO authenticated USING (true);
+-- استخدام DO block للتحقق من وجود السياسة قبل الحذف (متوافقة مع PostgreSQL 14)
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'read general ledger' AND polrelid = 'general_ledger'::regclass) THEN
+    DROP POLICY "read general ledger" ON public.general_ledger FOR SELECT TO authenticated USING (true);
+  END IF;
+END $$;
+
 CREATE POLICY "read general ledger" ON public.general_ledger FOR SELECT TO authenticated USING (true);
 
 -- سياسة الكتابة: تسمح للأدمن والوظائف بتنفيذ القيود
-DROP POLICY IF EXISTS "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'manage general ledger' AND polrelid = 'general_ledger'::regclass) THEN
+    DROP POLICY "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
+  END IF;
+END $$;
+
 CREATE POLICY "manage general ledger" ON public.general_ledger FOR ALL TO service_role USING (true);
 
 -- تعليقات على الأعمدة (بعد إنشاء الجدول)
