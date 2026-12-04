@@ -42,8 +42,18 @@ export const usernameToEmail = (u: string) =>
 export const loginIdentifierToEmail = (value: string) => {
   const identifier = value.trim();
   return identifier.includes("@") ? identifier.toLowerCase() : usernameToEmail(identifier);
-};
+}
 
 export function formatNumber(num: number): string {
   return num.toLocaleString("ar-EG", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+/** Formats a number as currency string with Arabic formatting */
+export function formatCurrency(num: number): string {
+  return num.toLocaleString("ar-EG", { 
+    style: "currency", 
+    currency: "YER",
+    minimumFractionDigits: 2, 
+    maximumFractionDigits: 2 
+  });
 }

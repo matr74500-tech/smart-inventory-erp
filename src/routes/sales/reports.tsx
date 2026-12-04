@@ -73,8 +73,8 @@ function SalesReportsPage() {
   useEffect(() => {
     Promise.all([
       supabase.from("sales_representatives").select("*").eq("active", true).order("name"),
-      supabase.from("warehouses").select("*").eq("is_active", true).order("name"),
-      supabase.from("customers").select("id,name").eq("is_active", true).order("name").limit(200),
+      supabase.from("warehouses").select("*").eq("active", true).order("name"),
+      supabase.from("customers").select("id,name").eq("active", true).order("name").limit(200),
     ]).then(([r, w, c]) => {
       setReps(r.data ?? []); setWarehouses(w.data ?? []); setCustomers(c.data ?? []);
     });

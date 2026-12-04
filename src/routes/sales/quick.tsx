@@ -27,6 +27,7 @@ import {
   MoreHorizontal,
   Keyboard,
   Zap as ZapIcon,
+  Smartphone,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -111,6 +112,7 @@ function QuickSalePage() {
   const { products: inventoryProducts } = useInventory();
   const [products, setProducts] = useState<Product[]>([]);
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [warehouses, setWarehouses] = useState<{ id: string; name: string }[]>([]);
   const [taxCodes, setTaxCodes] = useState<TaxCode[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
@@ -142,8 +144,8 @@ function QuickSalePage() {
 
   useEffect(() => {
     Promise.all([
-      supabase.from("customers").select("*").eq("is_active", true).order("name"),
-      supabase.from("warehouses").select("id,name").eq("is_active", true).order("name"),
+      supabase.from("customers").select("*").eq("active", true).order("name"),
+      supabase.from("warehouses").select("id,name").eq("active", true).order("name"),
       supabase.from("tax_codes").select("*").eq("is_active", true).order("code"),
     ]).then(([c, w, t]) => {
       setCustomers(c.data ?? []);

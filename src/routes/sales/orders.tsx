@@ -109,9 +109,9 @@ function SalesOrdersPage() {
   useEffect(() => { setProducts(inventoryProducts); }, [inventoryProducts]);
   useEffect(() => {
     Promise.all([
-      supabase.from("customers").select("*").eq("is_active", true).order("name"),
+      supabase.from("customers").select("*").eq("active", true).order("name"),
       supabase.from("sales_representatives").select("*").eq("active", true).order("name"),
-      supabase.from("warehouses").select("*").eq("is_active", true).order("name"),
+      supabase.from("warehouses").select("*").eq("active", true).order("name"),
     ]).then(([c, r, w]) => {
       setCustomers(c.data ?? []); setReps(r.data ?? []); setWarehouses(w.data ?? []);
       if (w.data?.[0]) setSelectedWarehouse(w.data[0].id);

@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Search, Plus, Trash2, Edit, Eye, UserPlus, Phone, Mail, MapPin,
@@ -63,7 +63,8 @@ const REQUIRED_FIELDS = [
 ] as const;
 
 function AdminInventoryPage() {
-  const { canAction, user } = useAuth();
+  const { canAction, session } = useAuth();
+  const user = session?.user;
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [warehouses, setWarehouses] = useState<Warehouse[]>([]);
@@ -87,8 +88,8 @@ function AdminInventoryPage() {
     setLoading(true);
     try {
       const [cats, whs] = await Promise.all([
-        supabase.from("categories").select("*").eq("is_active", true).order("name"),
-        supabase.from("warehouses").select("*").eq("is_active", true).order("name"),
+        supabase.from("categories").select("*").order("name"),
+        supabase.from("warehouses").select("*").order("name"),
       ]);
       setCategories(cats.data ?? []); setWarehouses(whs.data ?? []);
 
@@ -269,7 +270,7 @@ function AdminInventoryPage() {
   const totalPages = Math.ceil(totalCount / pageSize);
 
   return (
-    <AppShell>
+    <AppShell title="إدارة بيانات المخزون">
       <div className="h-full flex flex-col">
         <header className="sticky top-0 z-10 bg-card border-b p-4 flex flex-wrap items-center gap-4">
           <div className="flex items-center gap-4">

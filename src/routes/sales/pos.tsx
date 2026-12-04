@@ -208,7 +208,7 @@ function POSPage() {
   const change = receivedAmount - totals.total;
 
   async function loadWarehouses() {
-    const { data } = await supabase.from("warehouses").select("id,name").eq("is_active", true);
+    const { data } = await supabase.from("warehouses").select("id,name").eq("active", true);
     if (data?.[0]) setSelectedWarehouse(data[0].id);
   }
 
@@ -948,7 +948,7 @@ function CustomerSelector({ onSelect }: { onSelect: (c: Customer) => void }) {
     supabase
       .from("customers")
       .select("*")
-      .eq("is_active", true)
+      .eq("active", true)
       .order("name")
       .then(({ data }) => {
         setCustomers(data ?? []);

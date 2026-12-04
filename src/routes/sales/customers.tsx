@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Search, Plus, Trash2, Edit, Eye, UserPlus, Phone, Mail, MapPin,
@@ -46,7 +46,8 @@ const CUSTOMER_TYPES = [
 ] as const;
 
 function SalesCustomersPage() {
-  const { canAction, user } = useAuth();
+  const { canAction, session } = useAuth();
+  const user = session?.user;
   const [customers, setCustomers] = useState<Customer[]>([]);
   const [reps, setReps] = useState<SalesRep[]>([]);
   const [invoices, setInvoices] = useState<SalesInvoice[]>([]);
@@ -66,7 +67,7 @@ function SalesCustomersPage() {
     name: "", phone: "", secondary_phone: "", email: "", address: "",
     customer_type: "retail" as "retail" | "wholesale" | "corporate" | "government",
     credit_limit_yer: 0, balance_yer: 0, tax_number: "", commercial_register: "",
-    sales_rep_id: "", notes: "", is_active: true,
+    sales_rep_id: "", notes: "", active: true,
   };
   const [form, setForm] = useState(formState);
 
@@ -75,7 +76,7 @@ function SalesCustomersPage() {
     try {
       const [c, r] = await Promise.all([
         supabase.from("customers").select("*", { count: "exact" })
-          .eq("is_active", filterStatus === "active" ? true : filterStatus === "inactive" ? false : undefined)
+          .eq("active", filterStatus === "active" ? true : filterStatus === "inactive" ? false : undefined)
           .ilike("name", `%${searchQuery}%`)
           .eq("customer_type", filterType !== "all" ? filterType : undefined)
           .order("name")
@@ -92,7 +93,7 @@ function SalesCustomersPage() {
 
   const stats = useMemo(() => ({
     total: customers.length,
-    active: customers.filter(c => c.is_active).length,
+    active: customers.filter(c => c.active).length,
     withBalance: customers.filter(c => (c.balance_yer || 0) > 0).length,
     overLimit: customers.filter(c => (c.balance_yer || 0) > (c.credit_limit_yer || 0)).length,
     totalBalance: customers.reduce((s, c) => s + (c.balance_yer || 0), 0),
@@ -134,7 +135,7 @@ function SalesCustomersPage() {
   async function deleteCustomer(id: string) {
     if (!confirm("حذف العميل؟ لا يمكن التراجع.")) return;
     try {
-      await supabase.from("customers").update({ is_active: false }).eq("id", id);
+      await supabase.from("customers").update({ active: false }).eq("id", id);
       toast.success("تم تعطيل العميل"); loadData();
     } catch (e: any) { toast.error(e.message); }
   }
@@ -215,12 +216,12 @@ function SalesCustomersPage() {
                   <TableCell className={cn("font-medium", getBalanceColor(c.balance_yer || 0, c.credit_limit_yer || 0))}>{formatNumber(c.balance_yer || 0)}</TableCell>
                   <TableCell className="text-muted-foreground">{formatNumber(c.credit_limit_yer || 0)}</TableCell>
                   <TableCell className="text-sm">{reps.find(r => r.id === c.sales_rep_id)?.name || "-"}</TableCell>
-                  <TableCell><Badge className={c.is_active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}>{c.is_active ? "نشط" : "غير نشط"}</Badge></TableCell>
+                  <TableCell><Badge className={c.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}>{c.active ? "نشط" : "غير نشط"}</Badge></TableCell>
                   <TableCell>
                     <div className="flex items-center gap-1">
                       <Button variant="ghost" size="icon" onClick={() => openView(c)} title="عرض"><Eye className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" onClick={() => openEdit(c)} title="تعديل"><Edit className="h-4 w-4" /></Button>
-                      {!c.is_active && <Button variant="ghost" size="icon" onClick={() => supabase.from("customers").update({ is_active: true }).eq("id", c.id).then(() => { toast.success("تم تفعيل العميل"); loadData(); })} title="تفعيل"><Check className="h-4 w-4 text-green-600" /></Button>}
+                      {!c.active && <Button variant="ghost" size="icon" onClick={() => supabase.from("customers").update({ active: true }).eq("id", c.id).then(() => { toast.success("تم تفعيل العميل"); loadData(); })} title="تفعيل"><Check className="h-4 w-4 text-green-600" /></Button>}
                       <Button variant="ghost" size="icon" onClick={() => deleteCustomer(c.id)} title="حذف/تعطيل" className="text-red-600"><Trash2 className="h-4 w-4" /></Button>
                     </div>
                   </TableCell>
@@ -243,7 +244,7 @@ function SalesCustomersPage() {
       {/* Create/Edit Form */}
       <Dialog open={showForm} onOpenChange={setShowForm}><DialogContent className="max-w-2xl max-h-[90vh]"><DialogHeader><DialogTitle>{editingCustomer ? "تعديل عميل" : "عميل جديد"}</DialogTitle></DialogHeader><DialogContent className="p-4"><div className="grid grid-cols-2 gap-4 max-h-[60vh] overflow-y-auto">
         <div className="space-y-4"><Label>الاسم *</Label><Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="اسم العميل" /><Label>الهاتف *</Label><Input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} placeholder="077xxxxxxx" /><Label>هاتف ثانوي</Label><Input value={form.secondary_phone} onChange={e => setForm({...form, secondary_phone: e.target.value})} /><Label>الإيميل</Label><Input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} placeholder="email@domain.com" /><Label>العنوان</Label><Input value={form.address} onChange={e => setForm({...form, address: e.target.value})} placeholder="العنوان الكامل" /><Label>النوع</Label><Select value={form.customer_type} onValueChange={v => setForm({...form, customer_type: v as any})}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{CUSTOMER_TYPES.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}</SelectContent></Select></div>
-        <div className="space-y-4"><Label>الحد الائتماني (ر.ي)</Label><Input type="number" step="1000" value={form.credit_limit_yer} onChange={e => setForm({...form, credit_limit_yer: Number(e.target.value) || 0})} placeholder="0" /><Label>الرصيد الحالي (ر.ي)</Label><Input type="number" step="100" value={form.balance_yer} onChange={e => setForm({...form, balance_yer: Number(e.target.value) || 0})} placeholder="0" /><Label>الرقم الضريبي</Label><Input value={form.tax_number} onChange={e => setForm({...form, tax_number: e.target.value})} /><Label>السجل التجاري</Label><Input value={form.commercial_register} onChange={e => setForm({...form, commercial_register: e.target.value})} /><Label>المندوب</Label><Select value={form.sales_rep_id} onValueChange={v => setForm({...form, sales_rep_id: v})}><SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger><SelectContent><SelectItem value="">—</SelectItem>{reps.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}</SelectContent></Select><Label>الحالة</Label><Select value={form.is_active.toString()} onValueChange={v => setForm({...form, is_active: v === "true"})}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="true">نشط</SelectItem><SelectItem value="false">غير نشط</SelectItem></SelectContent></Select></div>
+        <div className="space-y-4"><Label>الحد الائتماني (ر.ي)</Label><Input type="number" step="1000" value={form.credit_limit_yer} onChange={e => setForm({...form, credit_limit_yer: Number(e.target.value) || 0})} placeholder="0" /><Label>الرصيد الحالي (ر.ي)</Label><Input type="number" step="100" value={form.balance_yer} onChange={e => setForm({...form, balance_yer: Number(e.target.value) || 0})} placeholder="0" /><Label>الرقم الضريبي</Label><Input value={form.tax_number} onChange={e => setForm({...form, tax_number: e.target.value})} /><Label>السجل التجاري</Label><Input value={form.commercial_register} onChange={e => setForm({...form, commercial_register: e.target.value})} /><Label>المندوب</Label><Select value={form.sales_rep_id} onValueChange={v => setForm({...form, sales_rep_id: v})}><SelectTrigger><SelectValue placeholder="اختر" /></SelectTrigger><SelectContent><SelectItem value="">—</SelectItem>{reps.map(r => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}</SelectContent></Select><Label>الحالة</Label><Select value={form.active.toString()} onValueChange={v => setForm({...form, active: v === "true"})}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="true">نشط</SelectItem><SelectItem value="false">غير نشط</SelectItem></SelectContent></Select></div>
         <div className="col-span-2 space-y-2"><Label>ملاحظات</Label><textarea value={form.notes} onChange={e => setForm({...form, notes: e.target.value})} rows={3} className="w-full border rounded p-2" placeholder="ملاحظات داخلية..." /></div>
       </div></DialogContent><DialogFooter><Button variant="outline" onClick={() => setShowForm(false)}>إلغاء</Button><Button onClick={saveCustomer} disabled={isSaving}>{isSaving ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : "حفظ"}</Button></DialogFooter></DialogContent></Dialog>
 
