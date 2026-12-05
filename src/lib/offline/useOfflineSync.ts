@@ -49,6 +49,8 @@ export function useOfflineSync() {
     void update();
     const handleOnline = async () => {
       await update();
+      const { data: authData } = await supabase.auth.getSession();
+      if (!authData.session) return;
       const res = await syncPending();
       const rpcRes = await syncQueuedRpc();
       if ("errors" in res && res.errors.length > 0) {
@@ -70,6 +72,8 @@ export function useOfflineSync() {
     // شيك كل 10 ثواني لو فيه بيانات معلقة — مع تراجع تدريجي للعمليات المتأخرة
     const t = setInterval(async () => {
       if (!navigator.onLine) return;
+      const { data: authData } = await supabase.auth.getSession();
+      if (!authData.session) return;
       const queue = getQueue();
       const rpcQueue = await getRpcQueue();
       if (queue.length === 0 && rpcQueue.length === 0) return;
