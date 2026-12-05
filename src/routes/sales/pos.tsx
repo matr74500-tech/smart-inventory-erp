@@ -381,7 +381,18 @@ function POSPage() {
       const { error: itemsError } = await supabase.from("sales_items").insert(items);
       if (itemsError) throw itemsError;
 
-      await enqueueRpc("post_sale_offline", [invoice.id, crypto.randomUUID()]);
+      // Try direct RPC first (online), fallback to offline queue
+      if (navigator.onLine) {
+        const opId = crypto.randomUUID();
+        const { error } = await supabase.rpc("post_sale_offline", { _id: invoice.id, _operation_id: opId } as never);
+        if (error) throw error;
+      } else {
+        await enqueueRpc({
+          id: crypto.randomUUID(),
+          name: "post_sale_offline",
+          args: { _id: invoice.id, _operation_id: crypto.randomUUID() },
+        });
+      }
 
       toast.success(`تم البيع - فاتورة #${invoiceNumber}`);
       printReceipt(invoice.id, invoiceNumber);

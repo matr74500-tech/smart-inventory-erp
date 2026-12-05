@@ -276,7 +276,19 @@ function SalesReturnsPage() {
         original_invoice_id: item.originalInvoiceId || null, original_line_id: item.originalLineId || null,
       }));
       await supabase.from("sales_return_items").insert(items);
-      await enqueueRpc("post_return_offline", [retId!, crypto.randomUUID()]);
+
+      // Try direct RPC first (online), fallback to offline queue
+      if (navigator.onLine) {
+        const opId = crypto.randomUUID();
+        const { error } = await supabase.rpc("post_return_offline", { _id: retId!, _operation_id: opId } as never);
+        if (error) throw error;
+      } else {
+        await enqueueRpc({
+          id: crypto.randomUUID(),
+          name: "post_return_offline",
+          args: { _id: retId!, _operation_id: crypto.randomUUID() },
+        });
+      }
       toast.success(`تم ترحيل المرتجع - #${retNum}`);
       printReturn(retId!, retNum!);
       resetForm();
