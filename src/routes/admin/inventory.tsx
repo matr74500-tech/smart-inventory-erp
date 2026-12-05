@@ -131,6 +131,7 @@ function AdminInventoryPage() {
 
   function checkMissing(product: Product) {
     const missing: string[] = [];
+    // إظهار الحقول الناقصة كإشارة بصرية، لكن لا تحول دون الحفظ أو العرض
     if (!product.code) missing.push("كود");
     if (!product.barcode && !product.custom_barcode) missing.push("باركود");
     if (!product.category_id) missing.push("فئة");
@@ -146,12 +147,16 @@ function AdminInventoryPage() {
 
   async function saveProduct() {
     if (!editingProduct) return;
-    if (!editingProduct.name.trim()) { toast.error("الاسم مطلوب"); return; }
+    if (!editingProduct.name?.trim()) { toast.error("الاسم مطلوب"); return; }
     if (!editingProduct.code?.trim()) { toast.error("الكود مطلوب"); return; }
     if (!editingProduct.unit?.trim()) { toast.error("الوحدة مطلوبة"); return; }
     if (!editingProduct.price || editingProduct.price <= 0) { toast.error("سعر التجزئة مطلوب"); return; }
     if (!editingProduct.category_id) { toast.error("الفئة مطلوبة"); return; }
     if (!editingProduct.warehouse_id) { toast.error("المستودع مطلوب"); return; }
+
+    // السماح بالحفظ حتى لو كانت بعض الحقول الاختيارية فارغة (سيتم تحديثها لاحقاً)
+    // الحقول التالية اختيارية: barcode, custom_barcode, price_wholesale, price_half, price_bulk, price_special,
+    // reorder_level, reorder_qty, pack_capacity, major_unit, shelf, supplier, description
 
     setIsSaving(true);
     try {
@@ -251,11 +256,18 @@ function AdminInventoryPage() {
           reorder_qty: Number(row.reorder_qty) || 0,
         };
         
-        if (payload.name && payload.code && payload.unit && payload.price > 0 && payload.category_id && payload.warehouse_id) {
-          await supabase.from("products").upsert(payload, { onConflict: "code" });
+        // السماح بالاستيراد حتى إذا كانت بعض الحقول اختيارية (سيتم تحديثها لاحقاً)
+        const hasRequired = payload.name && payload.code && payload.unit && payload.price > 0 && payload.category_id && payload.warehouse_id;
+        if (hasRequired) {
+          const { error } = await supabase.from("products").upsert(payload, { onConflict: "code" });
+          if (error) throw error;
           success++;
-        } else { errors++; }
-      } catch { errors++; }
+        } else { 
+          errors++; 
+        }
+      } catch { 
+        errors++; 
+      }
     }
     toast.success(`تم الاستيراد: ${success} نجح، ${errors} فشل`);
     loadData();

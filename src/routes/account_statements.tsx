@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import {
   Download,
   FileSpreadsheet,
+  FileImage,
+  FileText,
   Loader2,
   Pencil,
   Printer,
@@ -48,7 +50,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { enqueueRpc, isTransientNetworkError } from "@/lib/offline/rpc-queue";
 import { writeSheet } from "@/lib/inventory-utils";
-import { buildWhatsAppUrl, shareTextOrFile } from "@/lib/share";
+import { buildWhatsAppUrl, shareTextOrFile, generateStatementPDF, downloadBlob, shareStatementAsFile } from "@/lib/share";
 export const Route = createFileRoute("/account_statements")({
   head: () => ({
     meta: [
@@ -175,6 +177,9 @@ function AccountStatementsPage() {
   const [vAffectsDrawer, setVAffectsDrawer] = useState(true);
 
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  const custTableRef = useRef<HTMLDivElement>(null);
+  const supTableRef = useRef<HTMLDivElement>(null);
 
   const loadBase = useCallback(async () => {
     setLoading(true);
@@ -727,6 +732,170 @@ function AccountStatementsPage() {
     toast.success("تم تصدير Excel");
   };
 
+  const downloadStatementPDF = async () => {
+    if (tab === "customers" && selectedCustomer) {
+      const rows = customerRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const blob = await generateStatementPDF(
+        "كشف حساب عميل",
+        selectedCustomer.name,
+        selectedCustomer.phone || "-",
+        rows,
+        customerTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+      );
+      downloadBlob(blob, `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success("تم تحميل PDF");
+    }
+    if (tab === "suppliers" && selectedSupplier) {
+      const rows = supplierRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const blob = await generateStatementPDF(
+        "كشف حساب مورد",
+        selectedSupplier.name,
+        selectedSupplier.phone || "-",
+        rows,
+        supplierTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+      );
+      downloadBlob(blob, `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.pdf`);
+      toast.success("تم تحميل PDF");
+    }
+  };
+
+  const downloadStatementImage = async () => {
+    const tableRef = tab === "customers" ? custTableRef : supTableRef;
+    if (!tableRef.current) return;
+    if (tab === "customers" && selectedCustomer) {
+      const blob = await generateStatementImage(
+        tableRef.current,
+        `كشف-حساب-${selectedCustomer.name}.png`,
+      );
+      downloadBlob(blob, `كشف-حساب-${selectedCustomer.name}-${new Date().toISOString().slice(0, 10)}.png`);
+      toast.success("تم تحميل الصورة");
+    }
+    if (tab === "suppliers" && selectedSupplier) {
+      const blob = await generateStatementImage(
+        tableRef.current,
+        `كشف-حساب-مورد-${selectedSupplier.name}.png`,
+      );
+      downloadBlob(blob, `كشف-حساب-مورد-${selectedSupplier.name}-${new Date().toISOString().slice(0, 10)}.png`);
+      toast.success("تم تحميل الصورة");
+    }
+  };
+
+  const shareStatementAsPDF = async () => {
+    if (tab === "customers" && selectedCustomer) {
+      const rows = customerRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const result = await shareStatementAsFile(
+        "كشف حساب عميل",
+        selectedCustomer.name,
+        selectedCustomer.phone || "-",
+        rows,
+        customerTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+        false,
+      );
+      if (result === "shared") toast.success("تمت المشاركة");
+      else if (result === "downloaded") toast.success("تم تحميل PDF (المشاركة غير مدعومة)");
+    }
+    if (tab === "suppliers" && selectedSupplier) {
+      const rows = supplierRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const result = await shareStatementAsFile(
+        "كشف حساب مورد",
+        selectedSupplier.name,
+        selectedSupplier.phone || "-",
+        rows,
+        supplierTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+        false,
+      );
+      if (result === "shared") toast.success("تمت المشاركة");
+      else if (result === "downloaded") toast.success("تم تحميل PDF (المشاركة غير مدعومة)");
+    }
+  };
+
+  const shareStatementAsImage = async () => {
+    const tableRef = tab === "customers" ? custTableRef : supTableRef;
+    if (!tableRef.current) return;
+    if (tab === "customers" && selectedCustomer) {
+      const rows = customerRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const result = await shareStatementAsFile(
+        "كشف حساب عميل",
+        selectedCustomer.name,
+        selectedCustomer.phone || "-",
+        rows,
+        customerTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+        true,
+        tableRef.current,
+      );
+      if (result === "shared") toast.success("تمت المشاركة");
+      else if (result === "downloaded") toast.success("تم تحميل الصورة (المشاركة غير مدعومة)");
+    }
+    if (tab === "suppliers" && selectedSupplier) {
+      const rows = supplierRunning.map((r) => ({
+        date: formatDate(r.at),
+        ref: r.docNo,
+        description: r.description,
+        debit: r.debit,
+        credit: r.credit,
+        balance: r.running,
+      }));
+      const result = await shareStatementAsFile(
+        "كشف حساب مورد",
+        selectedSupplier.name,
+        selectedSupplier.phone || "-",
+        rows,
+        supplierTotals,
+        "ر.ي",
+        settings?.shop_name ?? "متجري",
+        true,
+        tableRef.current,
+      );
+      if (result === "shared") toast.success("تمت المشاركة");
+      else if (result === "downloaded") toast.success("تم تحميل الصورة (المشاركة غير مدعومة)");
+    }
+  };
+
   const printStatement = () => {
     setPreviewOpen(true);
     setTimeout(() => window.print(), 80);
@@ -1044,10 +1213,32 @@ function AccountStatementsPage() {
                       <Button
                         variant="outline"
                         size="icon"
+                        title="تحميل PDF"
+                        onClick={downloadStatementPDF}
+                      >
+                        <FileText className="size-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="تحميل صورة"
+                        onClick={downloadStatementImage}
+                      >
+                        <FileImage className="size-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
                         title="طباعة/PDF"
                         onClick={printStatement}
                       >
                         <Printer className="size-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" title="مشاركة PDF" onClick={shareStatementAsPDF}>
+                        <Share2 className="size-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" title="مشاركة صورة" onClick={shareStatementAsImage}>
+                        <Share2 className="size-4" style={{ transform: 'rotate(45deg)' }} />
                       </Button>
                       <Button variant="outline" size="icon" title="واتساب" onClick={shareWhatsApp}>
                         <Share2 className="size-4" />
@@ -1056,7 +1247,7 @@ function AccountStatementsPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="rounded-md border overflow-auto">
+                  <div className="rounded-md border overflow-auto" ref={custTableRef}>
                     <Table>
                       <TableHeader>
                         <TableRow>
@@ -1315,10 +1506,32 @@ function AccountStatementsPage() {
                       <Button
                         variant="outline"
                         size="icon"
+                        title="تحميل PDF"
+                        onClick={downloadStatementPDF}
+                      >
+                        <FileText className="size-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        title="تحميل صورة"
+                        onClick={downloadStatementImage}
+                      >
+                        <FileImage className="size-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
                         title="طباعة/PDF"
                         onClick={printStatement}
                       >
                         <Printer className="size-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" title="مشاركة PDF" onClick={shareStatementAsPDF}>
+                        <Share2 className="size-4" />
+                      </Button>
+                      <Button variant="outline" size="icon" title="مشاركة صورة" onClick={shareStatementAsImage}>
+                        <Share2 className="size-4" style={{ transform: 'rotate(45deg)' }} />
                       </Button>
                       <Button variant="outline" size="icon" title="واتساب" onClick={shareWhatsApp}>
                         <Share2 className="size-4" />
@@ -1327,7 +1540,7 @@ function AccountStatementsPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="rounded-md border overflow-auto">
+                  <div className="rounded-md border overflow-auto" ref={supTableRef}>
                     <Table>
                       <TableHeader>
                         <TableRow>
