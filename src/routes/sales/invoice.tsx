@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
+import { ProductSearch } from "@/components/ProductSearch";
 import { useInventory, type Product } from "@/hooks/use-inventory";
 import { useAuth } from "@/lib/auth";
 import { findByCode, PRICE_TIERS, type PriceKey } from "@/lib/inventory-utils";
@@ -127,8 +128,6 @@ function SalesInvoicePage() {
   const [exchangeRate, setExchangeRate] = useState(1);
   const [notes, setNotes] = useState("");
   const [referenceNo, setReferenceNo] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showProductSearch, setShowProductSearch] = useState(false);
   const [editingLine, setEditingLine] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
@@ -152,18 +151,6 @@ function SalesInvoicePage() {
       if (w.data?.[0]) setSelectedWarehouse(w.data[0].id);
     });
   }, []);
-
-  const filteredProducts = useMemo(() => {
-    if (!searchQuery.trim()) return products;
-    const q = searchQuery.trim().toLowerCase();
-    return products.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.code?.toLowerCase().includes(q) ||
-        p.barcode?.includes(q) ||
-        p.custom_barcode?.includes(q),
-    );
-  }, [products, searchQuery]);
 
   const totals = useMemo(() => {
     const subtotal = cart.reduce((s, i) => s + i.qty * i.price, 0);
@@ -636,18 +623,16 @@ function SalesInvoicePage() {
                 <CardHeader className="flex flex-row items-center justify-between pb-2">
                   <CardTitle className="text-lg">بنود الفاتورة</CardTitle>
                   <div className="flex gap-2">
-                    <Input
-                      placeholder="بحث صنف لإضافته..."
-                      value={searchQuery}
-                      onChange={(e) => {
-                        setSearchQuery(e.target.value);
-                        setShowProductSearch(true);
-                      }}
-                      className="w-64"
+                    <ProductSearch
+                      products={products}
+                      onSelect={addToCart}
+                      warehouseId={selectedWarehouse}
+                      minStock={1}
+                      placeholder="ابحث بالاسم، الكود، الباركود..."
+                      className="w-80"
+                      autoFocus
+                      maxResults={20}
                     />
-                    <Button variant="outline" onClick={() => setShowProductSearch(true)}>
-                      <Plus className="h-4 w-4 mr-1" /> إضافة صنف
-                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="p-0">
@@ -893,43 +878,6 @@ function SalesInvoicePage() {
           </div>
         </main>
       </div>
-
-      {/* Product Search Dialog */}
-      <Dialog open={showProductSearch} onOpenChange={setShowProductSearch}>
-        <DialogContent className="max-w-3xl max-h-[80vh]">
-          <DialogHeader>
-            <DialogTitle>اختر صنف</DialogTitle>
-            <DialogDescription>اكتب للبحث أو امسح باركود</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-3 p-4">
-            <Input
-              placeholder="بحث..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              autoFocus
-            />
-            <div className="max-h-96 overflow-y-auto">
-              {filteredProducts.slice(0, 100).map((p) => (
-                <Button
-                  key={p.id}
-                  variant="outline"
-                  className="w-full justify-start gap-3 text-start"
-                  onClick={() => addToCart(p)}
-                >
-                  <div className="flex-1 text-start">
-                    <div className="font-medium">{p.name}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {p.code} • ${p.price.toFixed(2)} • مخزن:{" "}
-                      {(p.attributes?.stock as number) || 0}
-                    </div>
-                  </div>
-                  <Badge variant="secondary">{PRICE_TIER_LABELS.retail}</Badge>
-                </Button>
-              ))}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
     </AppShell>
   );
 }
